@@ -36,12 +36,12 @@ Un paso se marca solo cuando se cumple su criterio de "listo".
 
 - [ ] **6. Prototipo físico.** Pelota sobre barra, servo, sensor de distancia y microcontrolador. Preparado en `prototipo/`; falta tener piezas y armarlo.
   - Listo: funciona, y hay lista de piezas con costos reales y guía de armado.
-- [ ] **7. Simulador contra realidad.** Graficar ambos y explicar las diferencias.
+- [ ] **7. Simulador contra realidad.** Graficar ambos y explicar las diferencias. Preparado en `prototipo/comparar.html`; faltan los datos reales.
   - Listo: datos medidos y gráfica reproducible en el repositorio.
 
 ### Etapa C: compartir
 
-- [ ] **8. Taller con 5 a 10 alumnos.**
+- [ ] **8. Taller con 5 a 10 alumnos.** Preparado en `docs/taller.md`; se hace después de los pasos 3 y 4.
   - Listo: resultados anónimos de antes y después, con sus limitaciones.
 - [ ] **9. Publicar la versión 1.0.** Guía docente, español e inglés, video corto.
   - Listo: otra persona dio el taller o armó el módulo sin el autor.
@@ -138,7 +138,8 @@ Cada una parte de una falla que se ve. El contenido está en `js/temas/pid.js`. 
 | `js/app.js` | Inicio, mapa, pantalla de lección, progreso y manos (arrastre y teclado); no conoce ningún tema |
 | `test/` | Modelo del PID, contenido y un recorrido completo por lección con el mismo motor de la página (`jugador.js`) |
 | `docs/antes-y-despues.md` | Preguntas, calificación y tabla para el paso 5 |
-| `prototipo/` | Guía de armado y programa para Arduino Uno; `control.h` se prueba contra el simulador |
+| `prototipo/` | Guía de armado y programa para Arduino Uno; `control.h` se prueba contra el simulador y `comparar.html` mide la fricción con datos reales |
+| `docs/taller.md` | Plan de un taller de 90 minutos |
 | `docs/prueba-con-personas.md` | Guion y hoja de notas para el paso 3 |
 | `docs/investigacion-interfaz.md` | Estudios consultados, qué se leyó y sus límites |
 | `.claude/skills/interfaces-para-aprender/` | Guía de diseño que el agente sigue en cada pantalla |
@@ -189,6 +190,7 @@ Valores elegidos para que la idea se note, **no medidos**. Se comparan con pieza
 | 2026-12-25 | Sin internet: primero la red y luego lo guardado | Así nadie se queda con una versión vieja |
 | 2026-12-25 | Programa para Arduino Uno mientras no se sepa qué placa hay | Trabaja a 5 V, igual que el sensor y el servo. Con ESP32 cambian conexiones y librería |
 | 2026-12-25 | El control de la placa vive en `control.h`, sin nada de Arduino | Se puede compilar y probar en la computadora antes de tener piezas |
+| 2026-12-25 | La duda de la fricción se muestra repitiendo ensayos, no con un rango calculado | El rango que se probó a veces dejaba fuera el valor verdadero |
 | 2026-12-25 | Repositorio público, MIT para el código y CC BY 4.0 para `docs/` | Aprobado por el autor |
 
 ## Pruebas con personas
@@ -214,3 +216,4 @@ Sin pruebas con alumnos todavía. Primera opinión del autor (2026-12-23): difí
 - **2026-12-25:** se agregó "Predice antes de probar": un alfiler con "?" que se pone antes de ver el resultado y se compara al final. La predicción no se guarda ni se envía. Pasan 56 pruebas; se jugó en el navegador con toque, arrastre y teclado. Publicado el mismo día. Falta verlo con personas.
 - **2026-12-25:** se agregaron el repaso, una hoja imprimible por tema jugable y el uso sin internet. Pasan 61 pruebas. En el navegador se completó el repaso de Regla, se abrieron las seis hojas en 375 px, se imprimieron a PDF (una página cada una) y la página abrió con el servidor apagado. Las hojas las redactó la IA y nadie las ha hecho todavía.
 - **2026-12-25:** el autor probó la página en su celular. Se prepararon el cuestionario de antes y después, y el programa y la guía del prototipo. En simulación (60 ms entre medidas, ruido y ecos perdidos) los valores iniciales dejan la pelota a menos de 2 cm; con fuerza 1.2 no se calma. Pasan 68 pruebas. Nada se ha cargado en una placa ni usado con personas.
+- **2026-12-25:** se publicaron el prototipo y el cuestionario. Se prepararon y publicaron la herramienta para comparar con datos reales y el plan del taller. Pasan 71 pruebas; la herramienta solo se ha usado con datos simulados y el taller no se ha dado.

@@ -44,13 +44,26 @@ Cada paso usa algo que ya jugaste. No pases al siguiente si falla.
 5. **Revisa el sentido.** Pon la pelota cerca del sensor y escribe `e`. La regla debe inclinarse para alejarla. Si la acerca, escribe `a` y pon `SENTIDO` en -1.
 6. **Ajusta como en el reto final.** Empieza con `i0` y `d0`; sube `p`, luego `d` y al final `i`.
 
-Órdenes: `e` enciende, `a` apaga y nivela, `p0.6` `i0.1` `d0.35` cambian el control, `m20` mueve la meta.
+Órdenes: `e` enciende, `a` apaga y nivela, `p0.6` `i0.1` `d0.35` cambian el control, `m20` mueve la meta, `f2` deja la regla fija a 2 grados.
 
 ## Qué esperar
 
 En simulación, con medidas cada 60 ms, ruido y ecos perdidos, los valores iniciales dejan la pelota a menos de 2 cm de la meta. **Con fuerza 1.2 ya no se calma**, aunque en el juego sí se puede usar más: el sensor real mide menos veces por segundo. Es la lección "Sensor lento".
 
 La mesa puede portarse distinto: la pelota se atora un poco antes de rodar, el servo tiene juego y una pelota curva devuelve peor el eco que una pared. Nada de eso está en el simulador.
+
+## Comparar con el simulador (paso 7)
+
+El simulador supone una fricción de 0.2, elegida sin medir. Así se mide la tuya:
+
+1. Con la regla nivelada (`a`), sostén la pelota a unos 5 cm del sensor.
+2. Escribe `f2` y suéltala enseguida, sin empujar. Cuando llegue al otro lado, escribe `a`.
+3. Hazlo cinco veces.
+4. Copia todo lo del Monitor Serie, guárdalo en `prototipo/datos/` con la fecha y pégalo en `comparar.html`.
+
+Salen una gráfica por ensayo y la fricción que mejor explica cada uno. Si la línea y los puntos no se parecen con ninguna fricción, eso también es un resultado: algo de la mesa no está en el modelo.
+
+La herramienta se probó con datos inventados por el propio modelo, donde recuperó la fricción conocida con menos de 0.15 de diferencia. Con datos reales puede fallar más.
 
 ## Bitácora de armado
 

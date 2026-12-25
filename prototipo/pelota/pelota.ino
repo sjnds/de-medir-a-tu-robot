@@ -20,6 +20,7 @@ const unsigned long PERIODO_MS = 60;
 Servo servo;
 Control control;
 bool encendido = false;           // empieza nivelada y quieta hasta que mandes "e"
+float fijo = 0;                   // grados fijos para medir la fricción (orden "f")
 unsigned long anterior = 0;
 
 float medirCm() {
@@ -38,19 +39,20 @@ void inclinar(float grados) {
   servo.writeMicroseconds(NIVEL_US + SENTIDO * (int)(grados * US_POR_GRADO));
 }
 
-// Desde el Monitor Serie (9600): e enciende, a apaga y nivela.
+// Desde el Monitor Serie (9600): e enciende, a apaga y nivela, f2 deja la regla fija a 2 grados.
 // p0.6  i0.1  d0.35 cambian el control; m20 mueve la meta; n1500 cambia el nivel.
 void leerOrden() {
   if (!Serial.available()) return;
   char orden = Serial.read();
-  if (orden == 'e') { control.suma = 0; encendido = true; return; }
-  if (orden == 'a') { encendido = false; return; }
-  if (!strchr("pidmn", orden)) return;
+  if (orden == 'e') { control.suma = 0; fijo = 0; encendido = true; return; }
+  if (orden == 'a') { encendido = false; fijo = 0; return; }
+  if (!strchr("pidmnf", orden)) return;
   float valor = Serial.parseFloat();
   if (valor < 0) return;
   if (orden == 'p') control.fuerza = valor;
   if (orden == 'i') control.memoria = valor;
   if (orden == 'd') control.freno = valor;
+  if (orden == 'f') { encendido = false; fijo = constrain(valor, 0, 8); }
   if (orden == 'm') control.meta = constrain(valor, 5, LARGO_CM - 5);
   if (orden == 'n') NIVEL_US = constrain((int)valor, 1200, 1800);
 }
@@ -74,12 +76,13 @@ void loop() {
 
   float lectura = medirCm();
   float angulo = control.calcular(lectura, dt);
-  inclinar(encendido ? angulo : 0);
+  if (!encendido) angulo = fijo;
+  inclinar(angulo);
 
   // Una línea por medida: cópialas para comparar con el simulador (paso 7).
   Serial.print(ahora); Serial.print(',');
   Serial.print(lectura, 1); Serial.print(',');
   Serial.print(control.posicion, 1); Serial.print(',');
   Serial.print(control.meta, 1); Serial.print(',');
-  Serial.println(encendido ? angulo : 0, 1);
+  Serial.println(angulo, 1);
 }

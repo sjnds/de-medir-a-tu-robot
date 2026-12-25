@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador contra realidad</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../css/estilo.css">
+  <style>
+    main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    main > p { margin: .6rem 0; max-width: none; text-wrap: pretty; }
+    textarea { display: block; width: 100%; height: 9rem; margin: 1rem 0; padding: .7rem; border: 2px solid var(--tinta); font: 1rem/1.4 ui-monospace, Menlo, monospace; }
+    section { margin-top: 2.5rem; }
+    h2 { margin: 0; font-size: 1.4rem; }
+    section p { margin: .3rem 0 1rem; max-width: none; }
+    svg { display: block; width: 100%; height: auto; background: #fff; touch-action: pan-y; }
+    svg text { font-size: 13px; fill: var(--tinta); }
+    .leyenda { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; margin: .6rem 0; }
+    .leyenda i { display: inline-block; margin-right: .5rem; vertical-align: middle; }
+    .real { width: 10px; height: 10px; border-radius: 50%; background: #e8352e; }
+    .modelo { width: 22px; height: 3px; background: var(--tinta); }
+    table { border-collapse: collapse; background: #fff; font-variant-numeric: tabular-nums; }
+    td, th { padding: .25rem .8rem; border: 1px solid var(--tinta); text-align: right; }
+    summary { min-height: 44px; padding: .5rem 0; font-weight: 700; cursor: pointer; }
+    button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>¿Rueda igual que en el simulador?</h1>
+    <p>Pega aquí lo que muestra el Monitor Serie. Nada sale de tu computadora.</p>
+    <textarea id="datos" aria-label="Datos del Monitor Serie" spellcheck="false" placeholder="ms,lectura_cm,posicion_cm,meta_cm,angulo_grados"></textarea>
+    <button type="button" id="comparar">Comparar</button>
+    <p id="resumen" role="status"></p>
+    <div id="ensayos"></div>
+  </main>
+  <script src="../js/fisica.js"></script>
+  <script src="comparar.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const crear = (tag, props = {}, hijos = []) => {
+      const svg = ['svg', 'g', 'line', 'circle', 'path', 'text', 'rect'].includes(tag);
+      const el = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) if (k === 'texto') el.textContent = v; else el.setAttribute(k, v);
+      el.append(...hijos);
+      return el;
+    };
+
+    function grafica(puntos, modelo) {
+      const W = 640, H = 340, izq = 48, der = 16, arr = 16, aba = 44;
+      const T = Math.max(1, Math.ceil(puntos.at(-1).t * 2) / 2);
+      const X = (t) => izq + (t / T) * (W - izq - der);
+      const Y = (x) => H - aba - (x / 40) * (H - arr - aba);
+      const svg = crear('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Posición de la pelota en el tiempo: medida y según el modelo. Los números están en la tabla.' });
+      for (let x = 0; x <= 40; x += 10) svg.append(crear('line', { x1: izq, x2: W - der, y1: Y(x), y2: Y(x), stroke: '#d5dce6' }), crear('text', { x: izq - 8, y: Y(x) + 4, 'text-anchor': 'end', texto: x }));
+      for (let t = 0; t <= T; t += 0.5) svg.append(crear('text', { x: X(t), y: H - aba + 20, 'text-anchor': 'middle', texto: t }));
+      svg.append(crear('text', { x: W - der, y: H - 6, 'text-anchor': 'end', texto: 'segundos' }), crear('text', { x: izq + 6, y: arr + 12, texto: 'cm desde el sensor' }));
+      svg.append(crear('path', { d: puntos.map((p, i) => `${i ? 'L' : 'M'}${X(p.t)} ${Y(modelo[i])}`).join(''), fill: 'none', stroke: '#14284b', 'stroke-width': 2 }));
+      for (const p of puntos) svg.append(crear('circle', { cx: X(p.t), cy: Y(p.x), r: 4, fill: '#e8352e', stroke: '#fff', 'stroke-width': 2, 'paint-order': 'stroke' }));
+      const guia = crear('line', { y1: arr, y2: H - aba, stroke: '#14284b', 'stroke-dasharray': '3 4', visibility: 'hidden' });
+      const nota = crear('text', { x: W - der, y: H - aba - 12, 'text-anchor': 'end' });
+      svg.append(guia, nota);
+      svg.addEventListener('pointermove', (ev) => {
+        const r = svg.getBoundingClientRect();
+        const t = (((ev.clientX - r.left) / r.width) * W - izq) / (W - izq - der) * T;
+        const i = puntos.reduce((m, p, k) => (Math.abs(p.t - t) < Math.abs(puntos[m].t - t) ? k : m), 0);
+        guia.setAttribute('x1', X(puntos[i].t)); guia.setAttribute('x2', X(puntos[i].t)); guia.setAttribute('visibility', 'visible');
+        nota.textContent = `${puntos[i].t.toFixed(2)} s: medida ${puntos[i].x.toFixed(1)}, modelo ${modelo[i].toFixed(1)} cm`;
+      });
+      svg.addEventListener('pointerleave', () => { guia.setAttribute('visibility', 'hidden'); nota.textContent = ''; });
+      return svg;
+    }
+
+    $('comparar').addEventListener('click', () => {
+      const lista = Comparar.ensayos(Comparar.leer($('datos').value));
+      $('ensayos').replaceChildren();
+      if (!lista.length) {
+        $('resumen').textContent = 'No encontré ningún ensayo. Hacen falta unas líneas con la regla nivelada, luego una orden como f2, y que la pelota ruede al menos 8 cm.';
+        return;
+      }
+      const res = lista.map((e) => Comparar.ajustar(e));
+      const media = res.reduce((s, r) => s + r.friccion, 0) / res.length;
+      const todas = res.map((r) => r.friccion);
+      $('resumen').textContent = res.length === 1
+        ? `1 ensayo. Fricción: ${media.toFixed(2)} (el simulador supone ${Fisica.CONFIG.friccion}). Repite cinco veces para saber cuánto varía.`
+        : `${res.length} ensayos. Fricción promedio: ${media.toFixed(2)}, entre ${Math.min(...todas).toFixed(2)} y ${Math.max(...todas).toFixed(2)} (el simulador supone ${Fisica.CONFIG.friccion}).`;
+      $('ensayos').append(...res.map((r, i) => {
+        const e = lista[i];
+        const filas = e.puntos.map((p, k) => crear('tr', {}, [p.t.toFixed(2), p.x.toFixed(1), r.modelo[k].toFixed(1)].map((x) => crear('td', { texto: x }))));
+        return crear('section', {}, [
+          crear('h2', { texto: `Ensayo ${i + 1}, a ${e.angulo} grados` }),
+          crear('p', { texto: `Fricción ${r.friccion.toFixed(2)}. El modelo falla por ${r.error.toFixed(1)} cm en promedio, y por ${r.errorSupuesto.toFixed(1)} cm con la fricción supuesta.` }),
+          crear('div', { class: 'leyenda' }, [crear('span', {}, [crear('i', { class: 'real' }), 'Medida real']), crear('span', {}, [crear('i', { class: 'modelo' }), 'Modelo ajustado'])]),
+          grafica(e.puntos, r.modelo),
+          crear('details', {}, [crear('summary', { texto: 'Ver números' }), crear('table', {}, [crear('tr', {}, ['Segundos', 'Medida', 'Modelo'].map((x) => crear('th', { texto: x }))), ...filas])]),
+        ]);
+      }));
+    });
+  </script>
+</body>
+</html>
