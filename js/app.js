@@ -49,8 +49,8 @@
     const abierto = jugables.find((t) => t.lecciones.some((_, k) => estaHecha(t, k)) && t.lecciones.some((_, k) => !estaHecha(t, k)));
     const k = abierto ? abierto.lecciones.findIndex((_, i) => !estaHecha(abierto, i)) : 0;
     $('empezar').href = abierto ? `#${abierto.id}/${k + 1}` : '#regla';
-    $('empezar').textContent = abierto ? `Seguir: ${abierto.lecciones[k][0]}` : 'Empezar a medir';
-    $('cuantos').textContent = `Son ${TEMAS.length} temas en ${TEMARIO.length} etapas. Hoy se juegan ${jugables.length}; los demás son el plan.`;
+    $('empezar').textContent = abierto ? `Seguir con ${abierto.lecciones[k][0]}` : 'Empezar por la regla';
+    $('cuantos').textContent = `${TEMAS.length} temas, del primero al último. Los ${jugables.length} marcados se juegan; de los demás puedes ver el plan.`;
     let n = 0;
     $('temas').replaceChildren(...TEMARIO.map((e) => {
       const seccion = crear('section');
@@ -71,10 +71,54 @@
         li.append(a);
         return li;
       }));
-      seccion.append(crear('h2', e.etapa), lista);
+      seccion.append(crear('h3', e.etapa), lista);
       return seccion;
     }));
   }
+
+  // Las escenas de verdad, detenidas en un momento que da curiosidad.
+  const MOMENTOS = {
+    regla: [2],
+    angulos: [5, (p) => { p.cambiar('angulo', 58); p.boton(); return 0.5; }],
+    distancia: [3, (p) => { p.s.giro = 24; return 0.3; }],
+    filtros: [3, (p) => { p.boton(); return 6; }],
+    servo: [3, (p) => { p.boton(); return 0.32; }],
+    pid: [5, (p) => { p.boton(); return 2.2; }],
+  };
+  function dibujarJuegos() {
+    const jugables = TEMAS.filter((t) => t.listo);
+    if (!$('juegos').children.length) {
+      $('juegos').append(...jugables.map((t) => {
+        const a = crear('a');
+        a.href = `#${t.id}`;
+        const lienzo = crear('canvas');
+        lienzo.setAttribute('aria-hidden', 'true');
+        a.append(lienzo, crear('b', t.nombre), crear('small'), crear('span', t.pregunta));
+        return a;
+      }));
+    }
+    jugables.forEach((t, i) => {
+      const a = $('juegos').children[i];
+      const van = t.lecciones.filter((_, k) => estaHecha(t, k)).length;
+      a.querySelector('small').textContent = van ? `${van} de ${t.lecciones.length}` : '';
+      const lienzo = a.firstChild;
+      const [w, h] = [lienzo.clientWidth, lienzo.clientHeight];
+      if (!w || lienzo.dataset.ancho === String(w)) return;
+      lienzo.dataset.ancho = w;
+      const escala = window.devicePixelRatio || 1;
+      lienzo.width = Math.round(w * escala);
+      lienzo.height = Math.round(h * escala);
+      const juego = JUEGOS[t.id];
+      const [n, preparar] = MOMENTOS[t.id];
+      const p = window.Motor.abrirPartida(juego, n);
+      const segundos = preparar?.(p) || 0;
+      for (let q = 0; q < segundos / DT; q++) { p.avanzar(DT); if (q % 4 === 0) p.revisar(); }
+      const c = lienzo.getContext('2d');
+      c.scale(escala, escala);
+      juego.dibujar(c, p.s, juego.medidas(w, h, p.s), p);
+    });
+  }
+  window.addEventListener('resize', () => { if (!$('inicio').hidden) dibujarJuegos(); });
 
   // Tema: el rastro de la pelota, que se calma lección por lección. ------
   function dibujarTema(tema) {
@@ -188,7 +232,7 @@
     $('mapa').hidden = !tema || enLeccion || enHoja;
     $('hoja').hidden = !enHoja;
     $('leccion').hidden = !enLeccion;
-    if (!tema) dibujarInicio();
+    if (!tema) { dibujarInicio(); dibujarJuegos(); }
     window.scrollTo(0, tema ? 0 : alturaInicio);
     if (!tema) { document.title = TITULO; return; }
     if (enHoja) {
@@ -314,11 +358,8 @@
   if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('sw.js').catch(() => {});
 
   window.Portada.montar($('armar'), $('etapa').querySelector('b'), $('etapa').querySelector('span'));
-  $('ver-temas').addEventListener('click', () => {
-    const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('presenta').focus({ preventScroll: true });
-    $('presenta').scrollIntoView({ behavior: calma ? 'auto' : 'smooth' });
-  });
+  // Los números de la regla real, los que quepan en pantallas grandes.
+  $('marcas').append(...Array.from({ length: 70 }, (_, i) => { const n = crear('span', i); n.style.left = `${i}cm`; return n; }));
 
   window.addEventListener('hashchange', abrir);
   abrir();

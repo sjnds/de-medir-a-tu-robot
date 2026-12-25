@@ -193,6 +193,8 @@ Valores elegidos para que la idea se note, **no medidos**. Se comparan con pieza
 | 2026-12-25 | Programa para Arduino Uno mientras no se sepa qué placa hay | Trabaja a 5 V, igual que el sensor y el servo. Con ESP32 cambian conexiones y librería |
 | 2026-12-25 | El control de la placa vive en `control.h`, sin nada de Arduino | Se puede compilar y probar en la computadora antes de tener piezas |
 | 2026-12-25 | La duda de la fricción se muestra repitiendo ensayos, no con un rango calculado | El rango que se probó a veces dejaba fuera el valor verdadero |
+| 2026-12-25 | Inicio rehecho: regla en centímetros arriba, letra tipo DIN y las escenas reales de cada juego | El autor dijo que el anterior se veía "mucho a IA". La letra es la de los instrumentos y ya viene en los sistemas, sin descargar nada |
+| 2026-12-25 | La frase del autor va al final, en tamaño normal | En grande parecía lema de anuncio |
 | 2026-12-25 | Repositorio público, MIT para el código y CC BY 4.0 para `docs/` | Aprobado por el autor |
 
 ## Pruebas con personas
@@ -220,3 +222,5 @@ Sin pruebas con alumnos todavía. Primera opinión del autor (2026-12-23): difí
 - **2026-12-25:** el autor probó la página en su celular. Se prepararon el cuestionario de antes y después, y el programa y la guía del prototipo. En simulación (60 ms entre medidas, ruido y ecos perdidos) los valores iniciales dejan la pelota a menos de 2 cm; con fuerza 1.2 no se calma. Pasan 68 pruebas. Nada se ha cargado en una placa ni usado con personas.
 - **2026-12-25:** se publicaron el prototipo y el cuestionario. Se prepararon y publicaron la herramienta para comparar con datos reales y el plan del taller. Pasan 71 pruebas; la herramienta solo se ha usado con datos simulados y el taller no se ha dado.
 - **2026-12-25:** se creó la bienvenida y la presentación del proyecto (qué es, cuánto se juega hoy, quién lo hizo y con qué ayuda). Pasan 75 pruebas; se revisó en 375 y 1280 px. Aprobada por el autor y publicada. Faltan sus propias palabras sobre por qué lo hace.
+- **2026-12-25:** el autor escribió la frase de la presentación y pidió firmar solo como `sjnds`. La IA solo corrigió acentos y agregó "los". Se movió al pie en el rediseño.
+- **2026-12-25:** el autor rechazó el inicio por parecer hecho por IA. Se miraron ncase.me, neal.fun, ciechanow.ski, teenage.engineering y Science Snacks del Exploratorium, y se rehízo. Pasan 75 pruebas; las 36 lecciones y las 6 hojas abren sin desbordes en 375 px con la letra nueva. Aprobado por el autor y publicado.

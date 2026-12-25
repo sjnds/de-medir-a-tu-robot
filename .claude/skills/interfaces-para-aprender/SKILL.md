@@ -38,6 +38,9 @@ Revisa si aparecen y pregúntate si alguien las eligió para este tema o si sali
 - tarjetas iguales en cuadrícula, sombras suaves, degradados o iconos decorativos;
 - título, subtítulo, pestañas, panel, estadísticas y explicación en una misma pantalla;
 - etiquetas en mayúsculas espaciadas, numeración sin secuencia real o textos de relleno;
+- título gigante y centrado, lema, botón redondo más un enlace al lado y mucho espacio vacío;
+- una frase bonita en grande que podría estar en cualquier otra página;
+- describir los juegos con texto o iconos en vez de enseñar sus escenas;
 - una gráfica con ejes donde el propio objeto podría mostrar el dato.
 
 La salida no es agregar adornos raros. Es partir del objeto real del tema: su forma, sus materiales y su comportamiento.

@@ -47,7 +47,7 @@
     const largo = Math.min(w * 0.82, 980);
     const cm = largo / CONFIG.largo;
     const pata = limitar(h * 0.36, 70, 170);
-    return { w, h, largo, cm, cx: w / 2, cy: h * 0.42, alto: limitar(cm * 2, 24, 44), radio: limitar(cm * 1.5, 17, 32), pata };
+    return { w, h, largo, cm, cx: w / 2, cy: h * 0.46, alto: limitar(cm * 2, 24, 44), radio: limitar(cm * 1.5, 17, 32), pata };
   }
 
   function pelota(s, m) {
@@ -157,7 +157,7 @@
     }
   }
 
-  const texto = (s) => (s.toco ? FRASES[s.etapa] : ['Arrastra la pelota', 'y arma tu robot.']);
+  const texto = (s) => (s.toco ? FRASES[s.etapa] : ['Arrastra la pelota', 'y arma el robot.']);
   // Si nada se mueve no hace falta volver a dibujar: así no gasta batería.
   const enCalma = (s) => s.etapa < ULTIMA && Math.abs((s.etapa ? (s.e.x - 20) * 0.22 : 0) - s.e.angulo) < 0.01 && s.aparece.every((v, k) => k === 0 || k > s.etapa || v === 1);
 

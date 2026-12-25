@@ -10,44 +10,73 @@ body {
   margin: 0;
   background: var(--cielo);
   color: var(--tinta);
-  font: 500 1.125rem/1.45 ui-rounded, Nunito, "Segoe UI", system-ui, sans-serif;
+  font: 500 1.125rem/1.45 "DIN Alternate", Bahnschrift, "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
 }
 a { color: inherit; }
 
-/* El inicio es una regla: cada marca numerada es un tema y las etapas son tramos. */
-#inicio > div, #inicio > section + section, #proyecto { max-width: 34rem; margin: 0 auto; padding: 0 1.25rem; }
-.jugar { display: inline-block; padding: .7rem 1.4rem; border-radius: 24px; background: #c9241d; color: #fff; font-weight: 700; text-decoration: none; }
-#inicio #temas { position: relative; margin-top: 2.5rem; padding: 1rem 1.25rem; }
-#temas::before { content: ""; position: absolute; inset: 0 auto 0 1.25rem; width: 4.5rem; background: var(--regla); }
-#temas section { position: relative; }
-#temas h2 { margin: 0; padding: 1.5rem 0 .4rem 6rem; font-size: 1.05rem; font-weight: 500; }
-#temas ol { list-style: none; margin: 0; padding: 0; }
-#temas a { display: flex; align-items: center; min-height: 3.25rem; font-size: 1.35rem; font-weight: 700; text-decoration: none; }
-#temas i { position: relative; flex: none; width: 4.5rem; margin-right: 1.5rem; padding-left: .8rem; font-size: 1.05rem; font-style: normal; font-variant-numeric: tabular-nums; }
-#temas i::after { content: ""; position: absolute; right: 0; top: 50%; width: 1.6rem; height: 2px; background: var(--tinta); }
-#temas b { margin-left: 1rem; padding: .3rem 1rem; border-radius: 24px; background: #c9241d; color: #fff; font-size: 1.05rem; }
-#temas .completo b { background: #177a46; }
-#temas a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+/* Inicio. Arriba hay una regla en centímetros de CSS, que se acercan a los reales según la pantalla. La letra es la de los instrumentos (DIN). */
+#inicio { --lado: 1cm; background: #fff; }
+#inicio h2 { margin: 0 0 .8rem; font-size: 1.5rem; line-height: 1.1; }
+#inicio > section { padding: 2.6rem var(--lado); }
 
-#repaso { display: block; padding: .4rem 0; font-weight: 700; text-underline-offset: 4px; }
+#regla-real { position: relative; display: grid; grid-template-columns: 1fr; gap: .8rem 2cm; min-height: 0; padding: 2.1cm var(--lado) .8cm; background: var(--regla); text-align: left; overflow: hidden; }
+#marcas { position: absolute; inset: 0 0 auto var(--lado); height: 1.5cm;
+  background:
+    repeating-linear-gradient(90deg, var(--tinta) 0 1.5px, transparent 1.5px 1cm) 0 0 / 100% .85cm no-repeat,
+    repeating-linear-gradient(90deg, var(--tinta) 0 1px, transparent 1px .5cm) 0 0 / 100% .6cm no-repeat,
+    repeating-linear-gradient(90deg, var(--tinta) 0 1px, transparent 1px .1cm) 0 0 / 100% .36cm no-repeat; }
+#marcas span { position: absolute; top: .9cm; width: 1cm; margin-left: -.5cm; text-align: center; font-size: 1rem; line-height: 1; }
+#regla-real h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1; text-wrap: balance; }
+#regla-real p { margin: 0; max-width: 34ch; text-wrap: pretty; }
+#entrar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.4rem; }
+#empezar { padding: .6rem 1rem; background: var(--tinta); color: #fff; font-weight: 700; text-decoration: none; }
+#empezar:hover { background: #c9241d; }
+#repaso { padding: .6rem 0; }
 
-/* La portada ocupa la primera pantalla: el nombre, el robot que se arma y dónde empezar. */
-#portada { display: grid; grid-template-rows: auto 1fr auto auto auto; min-height: 34rem; height: 100vh; height: 100svh; padding: 2rem 0 1.5rem; text-align: center; }
-#portada h1 { padding: 0 1.25rem; font-size: clamp(2.7rem, 8.5vw, 6.5rem); font-weight: 800; line-height: .98; letter-spacing: -.03em; }
+#inicio > #portada { position: relative; height: 26rem; padding: 0; background: var(--cielo); }
+#etapa { position: absolute; z-index: 1; top: 1.3rem; left: var(--lado); right: var(--lado); margin: 0; max-width: none; pointer-events: none; }
+#etapa b { display: block; font-size: 1.5rem; line-height: 1.2; }
 #armar { touch-action: pan-y; cursor: grab; }
 #armar:active { cursor: grabbing; }
-#portada p { margin: 0 auto; padding: 0 1.25rem; }
-#etapa { min-height: 5rem; font-size: 1.2rem; }
-#etapa b { display: block; font-size: 1.6rem; line-height: 1.2; }
-.acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; }
-#ver-temas { background: none; text-decoration: underline; text-underline-offset: 4px; }
-#ver-temas:focus-visible { outline-color: var(--tinta); }
-#presenta { padding-top: 3rem !important; }
-#presenta:focus { outline: none; }
-#presenta p, #proyecto p { margin: 0 0 .9rem; max-width: none; text-wrap: pretty; }
-#presenta p:first-child { font-size: 1.5rem; line-height: 1.35; font-weight: 700; }
-#proyecto { padding-top: 3rem !important; padding-bottom: 4rem !important; }
-#proyecto p:last-child a { display: inline-block; margin-right: 1.5rem; padding: .6rem 0; font-weight: 700; }
+
+/* Cada juego se presenta con su propia escena, no con un icono. */
+#juegos { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.8rem 1rem; }
+#juegos a { grid-column: span 5; display: block; text-decoration: none; }
+#juegos a:nth-child(4n + 2), #juegos a:nth-child(4n + 3) { grid-column: span 7; }
+#juegos canvas { height: 15rem; margin-bottom: .6rem; background: var(--cielo); pointer-events: none; }
+#juegos b { font-size: 1.25rem; }
+#juegos span { display: block; }
+#juegos small { margin-left: .6rem; font-size: 1rem; }
+#juegos a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+#cuantos { margin: 0 0 1.6rem; max-width: 60ch; }
+#temas { columns: 17rem; column-gap: 2.4rem; }
+#temas section { break-inside: avoid; margin-bottom: 1.6rem; }
+#temas h3 { margin: 0 0 .2rem; padding-bottom: .3rem; border-bottom: 2px solid var(--tinta); font-size: 1.05rem; }
+#temas ol { list-style: none; margin: 0; padding: 0; }
+#temas a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+#temas i { flex: none; width: 2.4rem; font-style: normal; font-variant-numeric: tabular-nums; }
+#temas .listo { font-weight: 700; }
+#temas b { margin-left: auto; padding: .1rem .5rem; background: var(--regla); }
+#temas .completo b { background: #177a46; color: #fff; }
+#temas a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+#proyecto { display: grid; grid-template-columns: 1fr; gap: 1.6rem 2cm; justify-content: start; align-items: start; padding: 1cm var(--lado) 1.4cm; }
+#proyecto p { margin: 0; max-width: 40ch; text-wrap: pretty; }
+#proyecto a { display: inline-block; padding: .25rem 0; }
+
+@media (min-width: 52rem) {
+  #inicio { --lado: 2cm; }
+  #regla-real { grid-template-columns: auto minmax(16rem, 30rem); justify-content: space-between; align-items: end; }
+  #regla-real h1 { grid-row: span 2; align-self: start; }
+  #proyecto { grid-template-columns: 1.1fr 1.3fr 1fr; }
+}
+@media (max-width: 40rem) {
+  #inicio > #portada { height: 23rem; }
+  #juegos { gap: 1.4rem .7rem; }
+  #juegos a, #juegos a:nth-child(4n + 2), #juegos a:nth-child(4n + 3) { grid-column: span 12; }
+  #juegos canvas { height: 12.5rem; }
+}
 
 /* La hoja se lee en pantalla y se imprime en una página. */
 #hoja { max-width: 42rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
@@ -102,7 +131,7 @@ a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 4px; border-r
 }
 .volver { display: block; width: fit-content; padding: .7rem 1.25rem; font-weight: 700; text-underline-offset: 4px; }
 #mapa .volver { margin: 0 0 1rem -1.25rem; }
-header { min-height: 6.5rem; padding: .25rem 1.25rem 0; text-align: center; }
+#leccion header { min-height: 6.5rem; padding: .25rem 1.25rem 0; text-align: center; }
 h1 { margin: 0; font-size: clamp(1.6rem, 4.5vw, 2.6rem); line-height: 1.15; font-weight: 700; text-wrap: balance; }
 p { margin: .6rem auto 0; max-width: 46ch; text-wrap: balance; }
 
@@ -110,7 +139,7 @@ canvas { display: block; width: 100%; height: 100%; min-height: 0; touch-action:
 canvas:focus { outline: none; }
 canvas:focus-visible { outline: 3px solid var(--tinta); outline-offset: -6px; }
 
-footer {
+#leccion footer {
   min-height: 7rem;
   padding: 1.25rem;
   display: flex;
@@ -122,8 +151,8 @@ footer {
   color: #fff;
 }
 #leccion.sin-panel footer { background: none; }
-#campos { display: contents !important; }
-footer div { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+#leccion #campos { display: contents; }
+#leccion footer div { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 label { display: flex; align-items: center; gap: 1rem; flex: 1 1 14rem; max-width: 28rem; font-weight: 700; }
 
 output { min-width: 4.2ch; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
@@ -134,12 +163,12 @@ input::-moz-range-track { height: 8px; border-radius: 4px; background: #5b709a; 
 input::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -12px; border-radius: 50%; background: var(--regla); }
 input::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--regla); }
 
-button { min-height: 48px; padding: .6rem 1.4rem; border: 0; border-radius: 24px; background: var(--regla); color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer; }
+button { min-height: 48px; padding: .6rem 1.4rem; border: 0; border-radius: 3px; background: var(--regla); color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer; }
 #repetir { background: none; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 @media (max-width: 40rem) {
-  footer { min-height: 11rem; flex-direction: column; flex-wrap: nowrap; gap: .3rem; }
+  #leccion footer { min-height: 11rem; flex-direction: column; flex-wrap: nowrap; gap: .3rem; }
   label { flex: none; width: 100%; max-width: none; }
   label input { flex: 1; }
 }

@@ -17,3 +17,15 @@ Consulta: 2026-12-23. Se indica qué se leyó de cada fuente, para no atribuirle
 - Ningún estudio probó este simulador ni a nuestros alumnos.
 - Andersen midió participación (tiempo, niveles y regreso), no aprendizaje.
 - El estudio de PhET usó simuladores de los años 2000 y, sobre todo, estudiantes universitarios.
+
+## Páginas miradas para el inicio (2026-12-25)
+
+Solo se vio la primera pantalla de cada una. Se tomaron ideas, no dibujos ni textos.
+
+| Página | Qué se notó | Qué se usó aquí |
+|---|---|---|
+| [Neal.fun](https://neal.fun/) | Casi no se presenta: enseña los juegos, cada uno con su cara | Las escenas reales, justo después del robot |
+| [Nicky Case](https://ncase.me/) | Habla en primera persona y con dibujos propios | Textos más llanos; faltan dibujos hechos por el autor |
+| [Bartosz Ciechanowski](https://ciechanow.ski/) | Título normal, a la izquierda, y directo al tema | Sin título gigante ni centrado |
+| [Teenage Engineering](https://teenage.engineering/) | Los objetos y su material mandan | La cabecera es una regla |
+| [Science Snacks](https://www.exploratorium.edu/snacks) | Fotos de materiales reales sobre una mesa | Pendiente: fotos del autor |

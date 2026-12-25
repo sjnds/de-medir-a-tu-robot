@@ -7,7 +7,7 @@
 
   function texto(c, t, x, y, { tam = 16, color = COLOR.tinta, lado = 'center', peso = 700 } = {}) {
     c.fillStyle = color;
-    c.font = `${peso} ${tam}px ui-rounded, Nunito, "Segoe UI", system-ui, sans-serif`;
+    c.font = `${peso} ${tam}px "DIN Alternate", Bahnschrift, "Roboto Condensed", "Arial Narrow", system-ui, sans-serif`;
     c.textAlign = lado;
     c.textBaseline = 'middle';
     c.fillText(t, x, y);
