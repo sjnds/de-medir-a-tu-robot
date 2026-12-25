@@ -1,0 +1,105 @@
+/* Un juguete: fondo liso, colores primarios y una sola cosa que mirar. */
+:root {
+  --cielo: #bfe3f2;
+  --tinta: #14284b;
+  --regla: #ffcf33;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--cielo);
+  color: var(--tinta);
+  font: 500 1.125rem/1.45 ui-rounded, Nunito, "Segoe UI", system-ui, sans-serif;
+}
+a { color: inherit; }
+
+/* El inicio es una regla: cada marca numerada es un tema y las etapas son tramos. */
+#inicio { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+.jugar { display: inline-block; margin: 1rem 0 1.75rem; padding: .7rem 1.4rem; border-radius: 24px; background: #c9241d; color: #fff; font-weight: 700; text-decoration: none; }
+#temas { position: relative; padding: 1rem 0; }
+#temas::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4.5rem; background: var(--regla); }
+#temas section { position: relative; }
+#temas h2 { margin: 0; padding: 1.5rem 0 .4rem 6rem; font-size: 1.05rem; font-weight: 500; }
+#temas ol { list-style: none; margin: 0; padding: 0; }
+#temas a { display: flex; align-items: center; min-height: 3.25rem; font-size: 1.35rem; font-weight: 700; text-decoration: none; }
+#temas i { position: relative; flex: none; width: 4.5rem; margin-right: 1.5rem; padding-left: .8rem; font-size: 1.05rem; font-style: normal; font-variant-numeric: tabular-nums; }
+#temas i::after { content: ""; position: absolute; right: 0; top: 50%; width: 1.6rem; height: 2px; background: var(--tinta); }
+#temas b { margin-left: 1rem; padding: .3rem 1rem; border-radius: 24px; background: #c9241d; color: #fff; font-size: 1.05rem; }
+#temas .completo b { background: #177a46; }
+#temas a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+/* El mapa es el rastro de la pelota: se balancea cada vez menos hasta quedarse en la marca. */
+#mapa { padding: 0 1.25rem 3rem; text-align: center; }
+#mapa h1 { max-width: 18em; margin: 0 auto; }
+.camino { position: relative; width: min(100%, 34rem); height: 37.5rem; margin: 1.5rem auto; }
+.camino svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.camino path { fill: none; stroke: #e8352e; stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.camino ol { list-style: none; margin: 0; padding: 0; }
+.parada {
+  position: absolute; left: var(--x); top: var(--y);
+  display: flex; align-items: center; gap: .9rem;
+  transform: translate(-1.75rem, -50%);
+  font-size: 1.25rem; font-weight: 700; text-align: left; text-decoration: none; white-space: nowrap;
+}
+.parada.izquierda { left: auto; right: calc(100% - var(--x)); flex-direction: row-reverse; transform: translate(1.75rem, -50%); }
+.camino i {
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  background: #fff; font-style: normal;
+}
+.en-plan path { stroke: #fff; }
+.camino .sigue i { background: #e8352e; color: #fff; }
+.camino .hecha i { background: #177a46; color: #fff; }
+a.parada:hover span { text-decoration: underline; text-underline-offset: 4px; }
+a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 4px; border-radius: 8px; }
+
+#leccion {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 30rem;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+}
+.volver { display: block; width: fit-content; padding: .7rem 1.25rem; font-weight: 700; text-underline-offset: 4px; }
+#mapa .volver { margin: 0 0 1rem -1.25rem; }
+header { min-height: 6.5rem; padding: .25rem 1.25rem 0; text-align: center; }
+h1 { margin: 0; font-size: clamp(1.6rem, 4.5vw, 2.6rem); line-height: 1.15; font-weight: 700; text-wrap: balance; }
+p { margin: .6rem auto 0; max-width: 46ch; text-wrap: balance; }
+
+canvas { display: block; width: 100%; height: 100%; min-height: 0; touch-action: none; }
+canvas:focus { outline: none; }
+canvas:focus-visible { outline: 3px solid var(--tinta); outline-offset: -6px; }
+
+footer {
+  min-height: 7rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem 2rem;
+  background: var(--tinta);
+  color: #fff;
+}
+#leccion.sin-panel footer { background: none; }
+#campos { display: contents !important; }
+footer div { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+label { display: flex; align-items: center; gap: 1rem; flex: 1 1 14rem; max-width: 28rem; font-weight: 700; }
+
+output { min-width: 4.2ch; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+input[type="range"] { appearance: none; flex: 1; min-width: 0; height: 44px; margin: 0; background: none; cursor: grab; }
+input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: #5b709a; }
+input::-moz-range-track { height: 8px; border-radius: 4px; background: #5b709a; }
+input::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -12px; border-radius: 50%; background: var(--regla); }
+input::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--regla); }
+
+button { min-height: 48px; padding: .6rem 1.4rem; border: 0; border-radius: 24px; background: var(--regla); color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer; }
+#repetir { background: none; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 40rem) {
+  footer { min-height: 11rem; flex-direction: column; flex-wrap: nowrap; gap: .3rem; }
+  label { flex: none; width: 100%; max-width: none; }
+  label input { flex: 1; }
+}

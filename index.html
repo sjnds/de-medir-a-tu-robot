@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>De medir a tu robot</title>
+  <meta name="description" content="Un camino abierto de lecciones cortas: desde usar una regla hasta programar y entender un robot.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <main id="inicio">
+    <h1>De medir a tu robot</h1>
+    <a class="jugar" href="#regla">Empezar a medir</a>
+    <div id="temas"></div>
+  </main>
+
+  <main id="mapa" hidden>
+    <a class="volver" href="#">Temas</a>
+    <h1 id="pregunta"></h1>
+    <p id="aviso"></p>
+    <div class="camino">
+      <svg viewBox="0 0 100 600" preserveAspectRatio="none" aria-hidden="true"><path id="rastro"></path></svg>
+      <ol id="lista"></ol>
+    </div>
+  </main>
+
+  <main id="leccion" hidden>
+    <a class="volver" id="a-lecciones" href="#">Lecciones</a>
+    <header role="status">
+      <h1 id="frase"></h1>
+      <p id="detalle"></p>
+    </header>
+    <canvas id="escena" tabindex="0" role="img"></canvas>
+    <footer>
+      <div id="campos"></div>
+      <div>
+        <button type="button" id="seguir"></button>
+        <button type="button" id="repetir"></button>
+      </div>
+    </footer>
+  </main>
+  <script src="js/fisica.js"></script>
+  <script src="js/temario.js"></script>
+  <script src="js/dibujo.js"></script>
+  <script src="js/motor.js"></script>
+  <script src="js/temas/regla.js"></script>
+  <script src="js/temas/angulos.js"></script>
+  <script src="js/temas/distancia.js"></script>
+  <script src="js/temas/filtros.js"></script>
+  <script src="js/temas/servo.js"></script>
+  <script src="js/temas/pid.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

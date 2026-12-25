@@ -1,0 +1,272 @@
+// La página: inicio, mapa de cada tema y pantalla de lección.
+// No sabe nada de ningún tema en particular; eso vive en js/temas/.
+(function () {
+  const TEMARIO = window.TEMARIO;
+  const JUEGOS = window.JUEGOS;
+  const D = window.Dibujo;
+  const TEMAS = TEMARIO.flatMap((e) => e.temas);
+  const TITULO = document.title;
+  const DT = 1 / 240;
+  const $ = (id) => document.getElementById(id);
+  const lienzo = $('escena');
+
+  // Progreso: se guarda solo en este navegador. Si no se puede, la página funciona igual.
+  const CLAVE = 'pelota-lecciones';
+  let hechas = new Set();
+  try {
+    // Antes solo existía el tema pid y se guardaba el número suelto.
+    hechas = new Set((JSON.parse(localStorage.getItem(CLAVE)) || []).map((x) => (typeof x === 'number' ? `pid/${x}` : x)));
+  } catch { /* sin progreso guardado */ }
+  const estaHecha = (tema, n) => hechas.has(`${tema.id}/${n}`);
+  function marcarHecha(tema, n) {
+    hechas.add(`${tema.id}/${n}`);
+    try { localStorage.setItem(CLAVE, JSON.stringify([...hechas])); } catch { /* seguir sin guardar */ }
+  }
+
+  function crear(etiqueta, texto, clase) {
+    const el = document.createElement(etiqueta);
+    if (texto !== undefined) el.textContent = texto;
+    if (clase) el.className = clase;
+    return el;
+  }
+
+  // Inicio: una regla larga. Cada marca es un tema. ----------------------
+  function dibujarInicio() {
+    let n = 0;
+    $('temas').replaceChildren(...TEMARIO.map((e) => {
+      const seccion = crear('section');
+      const lista = crear('ol');
+      lista.start = n + 1;
+      lista.append(...e.temas.map((t) => {
+        n += 1;
+        const li = crear('li');
+        const a = crear('a');
+        a.href = `#${t.id}`;
+        a.append(crear('i', n), crear('span', t.nombre));
+        if (t.listo) {
+          const van = t.lecciones.filter((_, k) => estaHecha(t, k)).length;
+          a.className = 'listo';
+          a.append(crear('b', van === t.lecciones.length ? 'Hecho' : van ? `${van} de ${t.lecciones.length}` : 'Jugar'));
+          if (van === t.lecciones.length) a.classList.add('completo');
+        }
+        li.append(a);
+        return li;
+      }));
+      seccion.append(crear('h2', e.etapa), lista);
+      return seccion;
+    }));
+  }
+
+  // Tema: el rastro de la pelota, que se calma lección por lección. ------
+  function dibujarTema(tema) {
+    const xs = [14, 84, 24, 72, 38, 50];
+    const ys = xs.map((_, n) => 100 * (n + 0.5));
+    let camino = `M${xs[0]} ${ys[0]}`;
+    for (let n = 1; n < xs.length; n++) {
+      const medio = (ys[n - 1] + ys[n]) / 2;
+      camino += ` C${xs[n - 1]} ${medio} ${xs[n]} ${medio} ${xs[n]} ${ys[n]}`;
+    }
+    $('rastro').setAttribute('d', camino);
+    $('pregunta').textContent = tema.pregunta;
+    $('aviso').textContent = tema.listo ? '' : 'Todavía no se puede jugar. Este es el plan.';
+    $('mapa').classList.toggle('en-plan', !tema.listo);
+    const siguiente = tema.listo ? tema.lecciones.findIndex((_, n) => !estaHecha(tema, n)) : -1;
+    $('lista').replaceChildren(...tema.lecciones.map(([nombre], n) => {
+      const li = crear('li');
+      const a = crear(tema.listo ? 'a' : 'div', undefined, 'parada');
+      const hecha = tema.listo && estaHecha(tema, n);
+      if (tema.listo) a.href = `#${tema.id}/${n + 1}`;
+      a.style.setProperty('--x', `${xs[n]}%`);
+      a.style.setProperty('--y', `${ys[n] / 6}%`);
+      if (xs[n] > 50) a.classList.add('izquierda');
+      if (hecha) { a.classList.add('hecha'); a.setAttribute('aria-label', `${nombre}, hecha`); }
+      if (n === siguiente) { a.classList.add('sigue'); a.setAttribute('aria-current', 'step'); }
+      a.append(crear('i', hecha ? '✓' : n + 1), crear('span', nombre));
+      li.append(a);
+      return li;
+    }));
+  }
+
+  // Lección --------------------------------------------------------------
+  let tema = null;
+  let juego = null;
+  let partida = null; // null: no hay lección abierta
+  let mano = null;    // { asa, id, x, y } o { asa, tecla: true }
+  let campos = {};    // deslizadores de la lección
+  let alturaInicio = 0; // para volver a la regla en el mismo lugar
+
+  function crearCampos() {
+    campos = Object.fromEntries(Object.entries(juego.controles).map(([k, x]) => {
+      const etiqueta = crear('label', x.texto);
+      const entrada = crear('input');
+      const numero = x.unidad === undefined ? null : crear('output');
+      Object.assign(entrada, { type: 'range', min: x.min, max: x.max, step: x.step });
+      entrada.value = partida.valor[k];
+      const mostrar = () => {
+        if (!numero) return;
+        numero.textContent = `${entrada.value}${x.unidad}`;
+        entrada.setAttribute('aria-valuetext', numero.textContent);
+      };
+      entrada.addEventListener('input', () => { partida.cambiar(k, Number(entrada.value)); mostrar(); });
+      mostrar();
+      etiqueta.append(entrada);
+      if (numero) etiqueta.append(numero);
+      return [k, { etiqueta, entrada }];
+    }));
+    $('campos').replaceChildren(...Object.values(campos).map((x) => x.etiqueta));
+  }
+
+  function escribir() {
+    const { frase, detalle } = partida.textos();
+    if ($('frase').textContent !== frase) $('frase').textContent = frase;
+    if ($('detalle').textContent !== detalle) $('detalle').textContent = detalle;
+  }
+
+  function mostrarPaso() {
+    const { paso, leccion, n } = partida;
+    const controles = paso.controles || [];
+    const boton = paso.final ? (n + 1 < juego.lecciones.length ? 'Siguiente' : 'Ver lecciones') : paso.boton;
+    for (const [k, { etiqueta }] of Object.entries(campos)) etiqueta.hidden = !controles.includes(k);
+    $('seguir').textContent = boton || '';
+    $('seguir').hidden = !boton;
+    $('repetir').hidden = !juego.repetir || leccion.aMano || !controles.length;
+    $('repetir').textContent = juego.repetir?.texto || '';
+    $('leccion').classList.toggle('sin-panel', !boton && !controles.length);
+    if (paso.final) marcarHecha(tema, n);
+    escribir();
+  }
+
+  function abrir() {
+    // #  inicio    #regla  mapa de un tema    #pid/3  lección
+    const [id, parte] = location.hash.slice(1).split('/');
+    const deInicio = !$('inicio').hidden;
+    if (deInicio) alturaInicio = window.scrollY;
+    tema = TEMAS.find((t) => t.id === id) || null;
+    juego = (tema?.listo && JUEGOS[id]) || null;
+    const n = Number(parte) - 1;
+    partida = null;
+    mano = null;
+    const enLeccion = Boolean(juego?.lecciones[n]);
+    $('inicio').hidden = Boolean(tema);
+    $('mapa').hidden = !tema || enLeccion;
+    $('leccion').hidden = !enLeccion;
+    if (!tema) dibujarInicio();
+    window.scrollTo(0, tema ? 0 : alturaInicio);
+    if (!tema) { document.title = TITULO; return; }
+    if (!enLeccion) {
+      document.title = `${tema.nombre} | ${TITULO}`;
+      dibujarTema(tema);
+      return;
+    }
+    partida = window.Motor.abrirPartida(juego, n);
+    document.title = `${partida.leccion.nombre} | ${TITULO}`;
+    $('a-lecciones').href = `#${tema.id}`;
+    lienzo.setAttribute('aria-label', juego.aria);
+    crearCampos();
+    partida.alEntrar = mostrarPaso;
+    mostrarPaso();
+  }
+
+  const medidas = () => juego.medidas(lienzo.clientWidth, lienzo.clientHeight, partida.s);
+  const asas = () => juego.asas(partida.s, medidas(), partida);
+
+  function dibujar() {
+    const m = medidas();
+    const escala = window.devicePixelRatio || 1;
+    if (lienzo.width !== Math.round(m.w * escala) || lienzo.height !== Math.round(m.h * escala)) {
+      lienzo.width = Math.round(m.w * escala);
+      lienzo.height = Math.round(m.h * escala);
+    }
+    const c = lienzo.getContext('2d');
+    c.setTransform(escala, 0, 0, escala, 0, 0);
+    c.clearRect(0, 0, m.w, m.h);
+    juego.dibujar(c, partida.s, m, partida);
+    // Pista única: desaparece al primer toque.
+    if (!partida.tocoAlgo && !partida.paso.final) {
+      for (const a of juego.asas(partida.s, m, partida)) if (a.eje) D.pista(c, a.x, a.y, a.eje, a.separacion);
+    }
+  }
+
+  let ultimo = 0;
+  let acumulado = 0;
+  function cuadro(ahora) {
+    // Si la pestaña estuvo oculta, no se simula todo ese tiempo de golpe.
+    const pasado = Math.min((ahora - ultimo) / 1000, 0.1);
+    ultimo = ahora;
+    requestAnimationFrame(cuadro);
+    if (!partida) return;
+    acumulado += pasado;
+    while (acumulado >= DT) { acumulado -= DT; partida.avanzar(DT); }
+    partida.revisar();
+    escribir();
+    dibujar();
+  }
+
+  // Manos ----------------------------------------------------------------
+  function punto(ev) {
+    const r = lienzo.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  }
+  const dentro = (a, p) => (a.caja && p.x >= a.caja[0] && p.x <= a.caja[2] && p.y >= a.caja[1] && p.y <= a.caja[3]) || (a.r && Math.hypot(p.x - a.x, p.y - a.y) <= a.r);
+
+  lienzo.addEventListener('pointerdown', (ev) => {
+    if (mano) return;
+    const p = punto(ev);
+    const asa = asas().find((a) => dentro(a, p));
+    if (!asa) return;
+    mano = { asa, id: ev.pointerId, ...p };
+    partida.tomar(asa);
+    lienzo.setPointerCapture(ev.pointerId);
+    lienzo.style.cursor = 'grabbing';
+  });
+  lienzo.addEventListener('pointermove', (ev) => {
+    if (!partida) return;
+    const p = punto(ev);
+    if (!mano) { lienzo.style.cursor = asas().some((a) => dentro(a, p)) ? 'grab' : 'default'; return; }
+    if (ev.pointerId === mano.id) mano.asa.mover(p, { x: p.x - mano.x, y: p.y - mano.y });
+  });
+  function soltar() {
+    if (!mano) return;
+    const { asa } = mano;
+    mano = null;
+    partida.soltar(asa);
+    lienzo.style.cursor = 'default';
+  }
+  const soltarPuntero = (ev) => { if (mano?.id === ev.pointerId) soltar(); };
+  lienzo.addEventListener('pointerup', soltarPuntero);
+  lienzo.addEventListener('pointercancel', soltarPuntero);
+
+  const FLECHAS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  window.addEventListener('keydown', (ev) => {
+    const flecha = FLECHAS[ev.key];
+    if (!partida || !flecha || ev.target.matches?.('input')) return;
+    if (!mano) {
+      const asa = asas()[0];
+      if (!asa) return;
+      mano = { asa, tecla: true };
+      partida.tomar(asa);
+    }
+    ev.preventDefault();
+    if (mano.tecla) mano.asa.tecla(...flecha);
+  });
+  window.addEventListener('keyup', (ev) => { if (FLECHAS[ev.key] && mano?.tecla) soltar(); });
+  window.addEventListener('blur', () => { if (mano?.tecla) soltar(); });
+
+  $('seguir').addEventListener('click', () => {
+    if (partida.paso.final) {
+      location.hash = partida.n + 1 < juego.lecciones.length ? `#${tema.id}/${partida.n + 2}` : `#${tema.id}`;
+      return;
+    }
+    partida.boton();
+    // Si el botón desaparece, el foco pasa a lo que sigue.
+    if ($('seguir').hidden) {
+      const campo = Object.values(campos).find((x) => !x.etiqueta.hidden);
+      (campo?.entrada || lienzo).focus({ preventScroll: true, focusVisible: false });
+    }
+  });
+  $('repetir').addEventListener('click', () => juego.repetir.accion(partida.s));
+
+  window.addEventListener('hashchange', abrir);
+  abrir();
+  requestAnimationFrame((t) => { ultimo = t; cuadro(t); });
+})();
