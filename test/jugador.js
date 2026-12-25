@@ -6,10 +6,10 @@ const DT = 1 / 240;
 const nada = () => {};
 const lienzo = () => new Proxy({}, { get: (o, k) => o[k] ?? nada, set: (o, k, v) => { o[k] = v; return true; } });
 
-function jugar(id, nombre, [w, h] = [375, 430]) {
+function jugar(id, nombre, { repaso = false, w = 375, h = 430 } = {}) {
   const juego = JUEGOS[id];
   const n = juego.lecciones.findIndex((l) => l.nombre === nombre);
-  const p = abrirPartida(juego, n);
+  const p = abrirPartida(juego, n, { repaso });
   const j = {
     p,
     get paso() { return p.nombre; },

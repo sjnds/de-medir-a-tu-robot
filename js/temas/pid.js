@@ -90,6 +90,7 @@
       mundo: { mesa: 4, retraso: 0.1 },
       valores: { p: 3, i: 0, d: 0 },
       marcas: [28, 10, 33],
+      repaso: { mundo: { mesa: -5, retraso: 0.1 }, marcas: [30, 14, 24] },
       pasos: {
         inicio: { frase: 'Mesa chueca y sensor lento', detalle: 'Alcanza tres marcas.', boton: SOLTAR, sigue: 'prueba' },
         prueba: {

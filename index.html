@@ -12,6 +12,7 @@
   <main id="inicio">
     <h1>De medir a tu robot</h1>
     <a class="jugar" href="#regla">Empezar a medir</a>
+    <a id="repaso" hidden></a>
     <div id="temas"></div>
   </main>
 
@@ -23,6 +24,20 @@
       <svg viewBox="0 0 100 600" preserveAspectRatio="none" aria-hidden="true"><path id="rastro"></path></svg>
       <ol id="lista"></ol>
     </div>
+    <a id="a-hoja" hidden>Hacerlo con cosas reales</a>
+  </main>
+
+  <main id="hoja" hidden>
+    <a class="volver" id="a-tema" href="#">Lecciones</a>
+    <h1 id="hoja-titulo"></h1>
+    <h2>Necesitas</h2>
+    <p id="hoja-cosas"></p>
+    <h2>Haz esto</h2>
+    <ol id="hoja-pasos"></ol>
+    <table><thead id="hoja-columnas"></thead><tbody id="hoja-filas"></tbody></table>
+    <h2>Piensa</h2>
+    <p id="hoja-piensa"></p>
+    <button type="button" id="imprimir">Imprimir</button>
   </main>
 
   <main id="leccion" hidden>
@@ -42,6 +57,8 @@
   </main>
   <script src="js/fisica.js"></script>
   <script src="js/temario.js"></script>
+  <script src="js/repaso.js"></script>
+  <script src="js/hojas.js"></script>
   <script src="js/dibujo.js"></script>
   <script src="js/motor.js"></script>
   <script src="js/temas/regla.js"></script>

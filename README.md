@@ -8,9 +8,13 @@ Lecciones cortas para aprender desde usar una regla hasta entender cómo se cont
 
 De 37 temas planeados, 6 ya se juegan (36 lecciones): Regla, Transportador, Distancia, Señal con ruido, Servo y Control PID. Los demás aparecen en la página como plan. El [temario completo](docs/temario.md) dice qué falla y qué se descubre en cada lección.
 
+Cada tema que se juega trae una hoja para hacerlo con cosas reales, sin electricidad.
+
 ## Usarlo sin internet
 
-Descarga el repositorio y abre `index.html` con doble clic. No hay que instalar nada. El progreso se guarda solo en tu navegador; la página no reúne ni envía datos.
+En la web, después de la primera visita también abre sin conexión.
+
+También puedes descargar el repositorio y abrir `index.html` con doble clic. No hay que instalar nada. El progreso se guarda solo en tu navegador; la página no reúne ni envía datos.
 
 ## Estado: versión 0.1
 

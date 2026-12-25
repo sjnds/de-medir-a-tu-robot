@@ -70,6 +70,7 @@
     {
       nombre: 'Reto final',
       tipo: 'rayo', blancos: [40, 125, 73],
+      repaso: { blancos: [152, 62, 108] },
       valores: { angulo: 0 },
       pasos: {
         inicio: {

@@ -92,6 +92,7 @@
     {
       nombre: 'Reto final',
       tipo: 'hueco', largo: 4.7, desde: 2, hasta: 8, mundo: 9, hueco: 2, x: -0.6, rota: true,
+      repaso: { largo: 3.8, x: -0.3 },
       valores: { fina: 1 },
       pasos: {
         inicio: {

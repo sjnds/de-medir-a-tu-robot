@@ -20,10 +20,12 @@
 (function (raiz) {
   const llamar = (algo, c) => (typeof algo === 'function' ? algo(c) : algo);
 
-  function abrirPartida(juego, n) {
-    const leccion = juego.lecciones[n];
+  // En un repaso, la lección cambia sus datos (leccion.repaso) para que no baste recordar el número.
+  function abrirPartida(juego, n, { repaso = false } = {}) {
+    const original = juego.lecciones[n];
+    const leccion = repaso ? { ...original, ...original.repaso } : original;
     const p = {
-      juego, leccion, n,
+      juego, leccion, n, repaso,
       s: juego.crear(leccion),
       valor: Object.fromEntries(Object.entries(juego.controles).map(([k, x]) => [k, leccion.valores?.[k] ?? x.min])),
       paso: null, nombre: '', t: 0,

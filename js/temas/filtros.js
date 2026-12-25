@@ -79,7 +79,8 @@
     },
     {
       nombre: 'Reto final',
-      modo: 'mediana', robot: true, saltos: true,
+      modo: 'mediana', robot: true, saltos: true, rafaga: 2,
+      repaso: { rafaga: 4 }, // cuatro fantasmas seguidos: 5 y 7 lecturas ya no bastan
       valores: { impar: 1 },
       pasos: {
         inicio: { frase: 'Frena solo ante la pared', boton: 'Avanzar', accion: 'avanzar', sigue: 'anda' },
@@ -116,8 +117,8 @@
   function leer(s, valor) {
     s.cuenta += 1;
     const real = s.robot ? s.pared - s.x : s.x;
-    // Con robot, los fantasmas llegan de dos en dos; con la pelota, uno cada segundo y fracción.
-    const loca = s.saltos && (s.robot ? s.cuenta > 14 && s.cuenta % 22 < 2 : s.cuenta % 27 === 20);
+    // Con robot, los fantasmas llegan en ráfaga; con la pelota, uno cada segundo y fracción.
+    const loca = s.saltos && (s.robot ? s.cuenta > 14 && s.cuenta % 22 < s.rafaga : s.cuenta % 27 === 20);
     let l = real + (s.azar() * 2 - 1) * RUIDO;
     if (loca) l = s.robot ? 8 : real + 20;
     s.fantasma = loca && s.robot ? s.x + l : null;

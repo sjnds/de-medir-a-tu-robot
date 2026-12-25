@@ -4,23 +4,27 @@
   const TEMARIO = window.TEMARIO;
   const JUEGOS = window.JUEGOS;
   const D = window.Dibujo;
+  const Repaso = window.Repaso;
+  const HOJAS = window.HOJAS;
   const TEMAS = TEMARIO.flatMap((e) => e.temas);
   const TITULO = document.title;
   const DT = 1 / 240;
   const $ = (id) => document.getElementById(id);
   const lienzo = $('escena');
 
+  function hoy() {
+    const d = new Date();
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-');
+  }
+
   // Progreso: se guarda solo en este navegador. Si no se puede, la página funciona igual.
   const CLAVE = 'pelota-lecciones';
-  let hechas = new Set();
-  try {
-    // Antes solo existía el tema pid y se guardaba el número suelto.
-    hechas = new Set((JSON.parse(localStorage.getItem(CLAVE)) || []).map((x) => (typeof x === 'number' ? `pid/${x}` : x)));
-  } catch { /* sin progreso guardado */ }
-  const estaHecha = (tema, n) => hechas.has(`${tema.id}/${n}`);
-  function marcarHecha(tema, n) {
-    hechas.add(`${tema.id}/${n}`);
-    try { localStorage.setItem(CLAVE, JSON.stringify([...hechas])); } catch { /* seguir sin guardar */ }
+  let progreso = {};
+  try { progreso = Repaso.leer(JSON.parse(localStorage.getItem(CLAVE)), hoy()); } catch { /* sin progreso guardado */ }
+  const estaHecha = (tema, n) => Boolean(progreso[`${tema.id}/${n}`]);
+  function marcarHecha(tema, n, esRepaso) {
+    progreso = Repaso.registrar(progreso, `${tema.id}/${n}`, hoy(), esRepaso);
+    try { localStorage.setItem(CLAVE, JSON.stringify(progreso)); } catch { /* seguir sin guardar */ }
   }
 
   function crear(etiqueta, texto, clase) {
@@ -32,6 +36,14 @@
 
   // Inicio: una regla larga. Cada marca es un tema. ----------------------
   function dibujarInicio() {
+    // Un solo repaso a la vez, y solo si ya pasó al menos un día.
+    const retos = Object.keys(JUEGOS).map((id) => `${id}/${JUEGOS[id].lecciones.length - 1}`);
+    const toca = Repaso.pendiente(progreso, retos, hoy())?.split('/')[0];
+    $('repaso').hidden = !toca;
+    if (toca) {
+      $('repaso').href = `#${toca}/repaso`;
+      $('repaso').textContent = `¿Todavía te sale? ${TEMAS.find((t) => t.id === toca).nombre}`;
+    }
     let n = 0;
     $('temas').replaceChildren(...TEMARIO.map((e) => {
       const seccion = crear('section');
@@ -68,6 +80,8 @@
     }
     $('rastro').setAttribute('d', camino);
     $('pregunta').textContent = tema.pregunta;
+    $('a-hoja').hidden = !HOJAS[tema.id];
+    $('a-hoja').href = `#${tema.id}/hoja`;
     $('aviso').textContent = tema.listo ? '' : 'Todavía no se puede jugar. Este es el plan.';
     $('mapa').classList.toggle('en-plan', !tema.listo);
     const siguiente = tema.listo ? tema.lecciones.findIndex((_, n) => !estaHecha(tema, n)) : -1;
@@ -86,6 +100,20 @@
       return li;
     }));
   }
+
+  // Hoja: lo mismo, con cosas reales. -----------------------------------
+  function dibujarHoja(tema) {
+    const h = HOJAS[tema.id];
+    const fila = (celdas, tipo) => { const tr = crear('tr'); tr.append(...celdas.map((x) => crear(tipo, x))); return tr; };
+    $('a-tema').href = `#${tema.id}`;
+    $('hoja-titulo').textContent = h.titulo;
+    $('hoja-cosas').textContent = `${h.necesitas.map((x, k) => (k ? x[0].toLowerCase() + x.slice(1) : x)).join(', ')}.`;
+    $('hoja-pasos').replaceChildren(...h.pasos.map((x) => crear('li', x)));
+    $('hoja-columnas').replaceChildren(fila(h.columnas, 'th'));
+    $('hoja-filas').replaceChildren(...Array.from({ length: h.filas }, () => fila(h.columnas.map(() => ''), 'td')));
+    $('hoja-piensa').textContent = h.piensa;
+  }
+  $('imprimir').addEventListener('click', () => window.print());
 
   // Lección --------------------------------------------------------------
   let tema = null;
@@ -123,42 +151,50 @@
   }
 
   function mostrarPaso() {
-    const { paso, leccion, n } = partida;
+    const { paso, leccion, n, repaso } = partida;
     const controles = paso.controles || [];
-    const boton = paso.final ? (n + 1 < juego.lecciones.length ? 'Siguiente' : 'Ver lecciones') : paso.boton;
+    const boton = paso.final ? (repaso ? 'Volver a los temas' : n + 1 < juego.lecciones.length ? 'Siguiente' : 'Ver lecciones') : paso.boton;
     for (const [k, { etiqueta }] of Object.entries(campos)) etiqueta.hidden = !controles.includes(k);
     $('seguir').textContent = boton || '';
     $('seguir').hidden = !boton;
     $('repetir').hidden = !juego.repetir || leccion.aMano || !controles.length;
     $('repetir').textContent = juego.repetir?.texto || '';
     $('leccion').classList.toggle('sin-panel', !boton && !controles.length);
-    if (paso.final) marcarHecha(tema, n);
+    if (paso.final) marcarHecha(tema, n, repaso);
     escribir();
   }
 
   function abrir() {
-    // #  inicio    #regla  mapa de un tema    #pid/3  lección
+    // #  inicio    #regla  mapa de un tema    #pid/3  lección    #pid/hoja    #pid/repaso
     const [id, parte] = location.hash.slice(1).split('/');
     const deInicio = !$('inicio').hidden;
     if (deInicio) alturaInicio = window.scrollY;
     tema = TEMAS.find((t) => t.id === id) || null;
     juego = (tema?.listo && JUEGOS[id]) || null;
-    const n = Number(parte) - 1;
+    const repaso = parte === 'repaso' && Boolean(juego);
+    const n = repaso ? juego.lecciones.length - 1 : Number(parte) - 1;
+    const enHoja = parte === 'hoja' && Boolean(tema && HOJAS[id]);
     partida = null;
     mano = null;
     const enLeccion = Boolean(juego?.lecciones[n]);
     $('inicio').hidden = Boolean(tema);
-    $('mapa').hidden = !tema || enLeccion;
+    $('mapa').hidden = !tema || enLeccion || enHoja;
+    $('hoja').hidden = !enHoja;
     $('leccion').hidden = !enLeccion;
     if (!tema) dibujarInicio();
     window.scrollTo(0, tema ? 0 : alturaInicio);
     if (!tema) { document.title = TITULO; return; }
+    if (enHoja) {
+      dibujarHoja(tema);
+      document.title = `${HOJAS[id].titulo} | ${TITULO}`;
+      return;
+    }
     if (!enLeccion) {
       document.title = `${tema.nombre} | ${TITULO}`;
       dibujarTema(tema);
       return;
     }
-    partida = window.Motor.abrirPartida(juego, n);
+    partida = window.Motor.abrirPartida(juego, n, { repaso });
     document.title = `${partida.leccion.nombre} | ${TITULO}`;
     $('a-lecciones').href = `#${tema.id}`;
     lienzo.setAttribute('aria-label', juego.aria);
@@ -255,7 +291,7 @@
 
   $('seguir').addEventListener('click', () => {
     if (partida.paso.final) {
-      location.hash = partida.n + 1 < juego.lecciones.length ? `#${tema.id}/${partida.n + 2}` : `#${tema.id}`;
+      location.hash = partida.repaso ? '#' : partida.n + 1 < juego.lecciones.length ? `#${tema.id}/${partida.n + 2}` : `#${tema.id}`;
       return;
     }
     partida.boton();
@@ -266,6 +302,9 @@
     }
   });
   $('repetir').addEventListener('click', () => juego.repetir.accion(partida.s));
+
+  // Sin internet: solo funciona en la web; con doble clic no hace falta.
+  if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('sw.js').catch(() => {});
 
   window.addEventListener('hashchange', abrir);
   abrir();

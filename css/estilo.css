@@ -29,6 +29,28 @@ a { color: inherit; }
 #temas .completo b { background: #177a46; }
 #temas a:hover span { text-decoration: underline; text-underline-offset: 4px; }
 
+#repaso { display: block; width: fit-content; margin: -.6rem 0 1.5rem; padding: .4rem 0; font-weight: 700; text-underline-offset: 4px; }
+
+/* La hoja se lee en pantalla y se imprime en una página. */
+#hoja { max-width: 42rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+#hoja .volver { margin: 0 0 1rem -1.25rem; }
+#hoja h2 { margin: 1.6rem 0 .3rem; font-size: 1.2rem; }
+#hoja p { margin: 0; max-width: none; text-wrap: pretty; }
+#hoja ol { margin: 0; padding-left: 1.5rem; }
+#hoja li { padding: .2rem 0; }
+#hoja table { width: 100%; margin-top: 1.6rem; border-collapse: collapse; table-layout: fixed; }
+#hoja th, #hoja td { height: 2.6rem; padding: .4rem; border: 2px solid var(--tinta); font-size: 1rem; line-height: 1.2; text-align: left; overflow-wrap: break-word; }
+#hoja td { background: #fff; }
+#imprimir { margin-top: 1.6rem; }
+#imprimir:focus-visible { outline-color: var(--tinta); }
+#a-hoja { display: inline-block; padding: .7rem 0; font-weight: 700; text-underline-offset: 4px; }
+@media print {
+  body { background: #fff; color: #000; font-size: 12pt; }
+  #hoja { padding: 0; }
+  #hoja .volver, #imprimir { display: none; }
+  #hoja td { height: 1.5cm; }
+}
+
 /* El mapa es el rastro de la pelota: se balancea cada vez menos hasta quedarse en la marca. */
 #mapa { padding: 0 1.25rem 3rem; text-align: center; }
 #mapa h1 { max-width: 18em; margin: 0 auto; }

@@ -87,13 +87,14 @@
     {
       nombre: 'Reto final',
       tipo: 'barra', a: 70, meta: 90, desfase: 8,
+      repaso: { a: 112, desfase: -11 },
       valores: { angulo: 62, velocidad: 10 },
       pasos: {
         inicio: {
           frase: 'Nivela sin tirar el vaso',
           detalle: ({ s, valor }) => (!s.pedido || !s.quieto ? '' : s.cayo ? 'Se cayó. Muévela más lento.' : `Pediste ${valor.angulo} y todavía está inclinada.`),
           controles: ['angulo', 'velocidad'], boton: 'Mover', accion: 'mover',
-          ayuda: { tras: 45, texto: 'Este servo tiene un desfase. Pide menos.' },
+          ayuda: { tras: 45, texto: 'Este servo tiene un desfase. Compénsalo.' },
           cuando: [[(c) => c.s.pedido && c.s.quieto && !c.s.cayo && Math.abs(c.s.a - 90) <= 1.5, 'logrado']],
         },
         logrado: { frase: '¡Nivelada!', detalle: 'Así se moverá la regla de la pelota.', final: true },

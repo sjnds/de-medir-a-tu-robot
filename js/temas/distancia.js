@@ -69,7 +69,8 @@
     },
     {
       nombre: 'Reto final',
-      tipo: 'frenar', largo: 80, d: 72, meta: 10,
+      tipo: 'frenar', largo: 80, d: 72, meta: 10, frenado: FRENADO,
+      repaso: { frenado: 19 },
       valores: { frena: 10 },
       pasos: {
         inicio: {
@@ -105,7 +106,7 @@
     }
     if (s.anda) {
       if (!s.frenando && hueco(s) <= valor.frena) s.frenando = true;
-      if (s.frenando) s.v = Math.max(0, s.v - (ROBOT_V ** 2 / (2 * FRENADO)) * dt);
+      if (s.frenando) s.v = Math.max(0, s.v - (ROBOT_V ** 2 / (2 * s.frenado)) * dt);
       s.x += s.v * dt;
       if (hueco(s) <= 0) { s.x = s.d; s.choco = true; s.v = 0; }
       if (s.v === 0) { s.anda = false; s.paro = true; }

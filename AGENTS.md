@@ -47,7 +47,9 @@ Un paso se marca solo cuando se cumple su criterio de "listo".
   - Listo: otra persona dio el taller o armó el módulo sin el autor.
 - [ ] **10. Más temas del temario**, en el orden de abajo. Se adelantó una parte a pedido del autor: 6 de 37 temas (36 de 222 lecciones) se juegan, sin probar con personas.
 
-## Ideas para agregar (solo la 1 está aprobada)
+## Ideas para agregar
+
+Hechas y publicadas: 1, 2, 3 y 4. La 5 espera a que haya placa.
 
 Regla: sin dependencias, sin cuentas y sin mandar datos. Hoy toda la página transfiere unos 44 KB; una idea que la duplique necesita una buena razón.
 
@@ -67,7 +69,7 @@ Fuentes: [TU Delft, predecir y observar](https://interactivetextbooks.tudelft.nl
 
 - La fuente es `js/temario.js`. Después de editarla: `node herramientas/generar-temario.js` y `node --test`.
 - Un tema pasa a `listo: true` solo cuando sus 6 lecciones se juegan y tienen pruebas.
-- **Para construir un tema:** crear `js/temas/<id>.js` (la forma está explicada en `js/motor.js`), agregarlo en `index.html` y en `test/jugador.js`, y escribir en `test/jugar.test.js` un recorrido por lección que primero falle y luego se resuelva.
+- **Para construir un tema:** crear `js/temas/<id>.js` (la forma está explicada en `js/motor.js`), agregarlo en `index.html`, `sw.js` y `test/jugador.js`, darle una hoja en `js/hojas.js` y datos de repaso en su reto final, y escribir en `test/jugar.test.js` un recorrido por lección que primero falle y luego se resuelva.
 - Los demás aparecen en la página como plan y lo dicen con claridad.
 
 **Orden propuesto para construirlos.** Primero los que el prototipo físico necesita:
@@ -125,6 +127,9 @@ Cada una parte de una falla que se ve. El contenido está en `js/temas/pid.js`. 
 | `js/fisica.js` | Modelo y controlador, sin nada de pantalla |
 | `js/temas/*.js` | Un archivo por tema: arriba el contenido de sus lecciones, abajo su escena |
 | `js/motor.js` | Pasos de una lección, sin pantalla; explica la forma de un tema |
+| `js/repaso.js` | Progreso guardado y cuándo toca repasar |
+| `js/hojas.js` | Actividades con cosas reales, una por tema; se ven en `#<id>/hoja` |
+| `sw.js` | Permite abrir la página sin internet después de la primera visita |
 | `js/dibujo.js` | Piezas compartidas: regla, transportador, robot, pista, colores |
 | `js/temario.js` | Los 37 temas y sus lecciones planeadas |
 | `herramientas/generar-temario.js` | Escribe `docs/temario.md` desde los datos |
@@ -177,6 +182,9 @@ Valores elegidos para que la idea se note, **no medidos**. Se comparan con pieza
 | 2026-12-24 | Un error se muestra en la escena (la pieza no entra, el vaso cae), no como "incorrecto" | La persona ve por qué falló y cuánto le faltó |
 | 2026-12-24 | El botón del inicio lleva a Regla y no a la pelota | Es el principio del camino |
 | 2026-12-25 | Predecir solo en 4 lecciones, con botón para saltar y sin puntos | Sirve donde el resultado sorprende. En las demás, la respuesta ya es una predicción o el resultado se conoce |
+| 2026-12-25 | El repaso es el reto final con otros datos, uno a la vez y sin avisos de atraso | Con los mismos datos bastaría recordar el número. Esperas de 1, 3, 7 y 21 días: elegidas, no sacadas de un estudio |
+| 2026-12-25 | Las hojas no usan electricidad | Se pueden hacer en cualquier salón y sin supervisión técnica |
+| 2026-12-25 | Sin internet: primero la red y luego lo guardado | Así nadie se queda con una versión vieja |
 | 2026-12-25 | Repositorio público, MIT para el código y CC BY 4.0 para `docs/` | Aprobado por el autor |
 
 ## Pruebas con personas
@@ -200,3 +208,4 @@ Sin pruebas con alumnos todavía. Primera opinión del autor (2026-12-23): difí
 - **2026-12-24:** se separó el motor y se construyeron Regla, Transportador, Distancia, Señal con ruido y Servo (30 lecciones nuevas; 36 jugables). Pasan 52 pruebas, con un recorrido automático de cada lección nueva. En el navegador se abrieron las 36 en 375 px y 1280 px sin desbordes; solo algunas se jugaron ahí con gestos o teclado. Todo lo escribió la IA a pedido del autor. Falta celular real, personas y revisión de un docente.
 - **2026-12-25:** se publicó la versión 0.1 en GitHub Pages. Se comprobó que cargan todos los archivos y que abren las 36 lecciones en el enlace público, en tamaño de celular emulado. Se buscaron ideas para agregar sin volver pesada la página.
 - **2026-12-25:** se agregó "Predice antes de probar": un alfiler con "?" que se pone antes de ver el resultado y se compara al final. La predicción no se guarda ni se envía. Pasan 56 pruebas; se jugó en el navegador con toque, arrastre y teclado. Publicado el mismo día. Falta verlo con personas.
+- **2026-12-25:** se agregaron el repaso, una hoja imprimible por tema jugable y el uso sin internet. Pasan 61 pruebas. En el navegador se completó el repaso de Regla, se abrieron las seis hojas en 375 px, se imprimieron a PDF (una página cada una) y la página abrió con el servidor apagado. Las hojas las redactó la IA y nadie las ha hecho todavía.
