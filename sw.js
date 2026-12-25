@@ -11,7 +11,7 @@ const ARCHIVOS = [
 
 self.addEventListener('install', (ev) => {
   self.skipWaiting();
-  ev.waitUntil(caches.open(GUARDADO).then((c) => c.addAll(ARCHIVOS)));
+  ev.waitUntil(caches.open(GUARDADO).then((c) => c.addAll(ARCHIVOS.map((a) => new Request(a, { cache: 'reload' })))));
 });
 self.addEventListener('activate', (ev) => ev.waitUntil(self.clients.claim()));
 

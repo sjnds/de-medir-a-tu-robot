@@ -57,8 +57,14 @@ test('repasos: la respuesta de antes ya no sirve y la nueva sí', () => {
 test('sin internet se guarda todo lo que index.html necesita', () => {
   const raiz = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
-  const usa = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map((m) => m[1]).sort();
+  const usa = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)/g)].map((m) => m[1]).sort();
   const lista = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8').match(/ARCHIVOS = \[([^\]]+)\]/)[1];
   const guarda = [...lista.matchAll(/'([^']+)'/g)].map((m) => m[1]).filter((x) => x !== './').sort();
   assert.deepEqual(guarda, usa);
+});
+
+test('index.html pide la versión actual de sus archivos', () => {
+  const { conVersion } = require('../herramientas/version.js');
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.equal(html, conVersion(html), 'falta correr: node herramientas/version.js');
 });

@@ -133,6 +133,7 @@ Cada una parte de una falla que se ve. El contenido está en `js/temas/pid.js`. 
 | `sw.js` | Permite abrir la página sin internet después de la primera visita |
 | `js/dibujo.js` | Piezas compartidas: regla, transportador, robot, pista, colores |
 | `js/temario.js` | Los 37 temas y sus lecciones planeadas |
+| `herramientas/version.js` | Marca la versión de js y css en `index.html`; **correrlo antes de publicar** |
 | `herramientas/generar-temario.js` | Escribe `docs/temario.md` desde los datos |
 | `docs/temario.md` | Temario completo para leer; no se edita a mano |
 | `docs/investigacion-temario.md` | Temarios consultados y límites |
@@ -195,6 +196,7 @@ Valores elegidos para que la idea se note, **no medidos**. Se comparan con pieza
 | 2026-12-25 | La duda de la fricción se muestra repitiendo ensayos, no con un rango calculado | El rango que se probó a veces dejaba fuera el valor verdadero |
 | 2026-12-25 | Inicio rehecho: regla en centímetros arriba, letra tipo DIN y las escenas reales de cada juego | El autor dijo que el anterior se veía "mucho a IA". La letra es la de los instrumentos y ya viene en los sistemas, sin descargar nada |
 | 2026-12-25 | La frase del autor va al final, en tamaño normal | En grande parecía lema de anuncio |
+| 2026-12-25 | Cada archivo se pide con una marca de versión | Al publicar el inicio nuevo, el navegador lo mezcló con archivos viejos y se vio roto |
 | 2026-12-25 | Repositorio público, MIT para el código y CC BY 4.0 para `docs/` | Aprobado por el autor |
 
 ## Pruebas con personas
