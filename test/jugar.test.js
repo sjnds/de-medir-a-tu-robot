@@ -11,13 +11,15 @@ test('Regla · Compara: 4 zapatos, 6 zapatos, 24 cm', () => {
   const j = jugar('regla', 'Compara');
   j.arrastra(mueve(12)); es(j, 'inicio');
   j.arrastra(mueve(12)); es(j, 'grandes');
-  j.boton().arrastra(mueve(24)); es(j, 'chicos');
+  j.boton(); es(j, 'predice');
+  j.boton().arrastra(mueve(20)); es(j, 'chicos'); // se puede saltar la predicción
+  assert.equal(j.textos().detalle, 'Cambió el zapato, no la tabla.');
   j.boton().arrastra(mueve(24)); es(j, 'logrado');
 });
 test('Regla · El cero: empieza marcando 8 y mide 9', () => {
-  const j = jugar('regla', 'El cero');
+  const j = jugar('regla', 'El cero').boton();
   assert.match(j.textos().frase, /8$/);
-  j.arrastra(mueve(2)); es(j, 'inicio');
+  j.arrastra(mueve(2)); es(j, 'mide');
   j.arrastra(mueve(-1)); es(j, 'logrado');
 });
 test('Regla rota: leer 10 está mal, 7 está bien', () => {
@@ -213,6 +215,45 @@ test('PID: Freno y Reto final se juegan con el motor común', () => {
   r.pon('p', 1).pon('i', 0.4).pon('d', 0.4).espera(60); es(r, 'logrado');
 });
 test('PID: soltar la pelota también empieza la lección', () => {
-  const j = jugar('pid', 'Fuerza').arrastra(mueve(5)); es(j, 'prueba');
+  const j = jugar('pid', 'Fuerza').arrastra(mueve(5), { cual: 1 }); es(j, 'prueba');
   assert.equal(j.s.sujeta, false);
+});
+
+// Predicciones ------------------------------------------------------------------
+test('Predice en Compara: 4 zapatos chicos llegan a 16', () => {
+  for (const [marca, texto] of [[16, /justo/], [24, /no llegan/], [8, /pasan/]]) {
+    const j = jugar('regla', 'Compara').arrastra(mueve(24)).boton();
+    j.arrastra((m, i) => ({ x: m.x0 + marca * m.cm, y: i.y }));
+    assert.equal(j.s.predice, marca);
+    j.boton().arrastra(mueve(20)); es(j, 'chicos');
+    assert.match(j.textos().detalle, texto);
+  }
+});
+test('Predice en El cero: compara lo dicho con los 9 cm', () => {
+  for (const [marca, texto] of [[9, /Como dijiste/], [8, /Dijiste 8/]]) {
+    const j = jugar('regla', 'El cero').arrastra((m, i) => ({ x: m.x0 + marca * m.cm, y: i.y }));
+    es(j, 'inicio');
+    j.boton().arrastra(mueve(1)); es(j, 'logrado');
+    assert.match(j.textos().detalle, texto);
+  }
+});
+test('Predice en Fuerza: la marca se pone, no suelta la pelota y la pelota no se detiene', () => {
+  const j = jugar('pid', 'Fuerza').espera(1).arrastra((m, i) => ({ x: i.x + 15 * m.cm, y: i.y }));
+  es(j, 'inicio');
+  assert.ok(j.s.predice > 20 && j.s.sujeta);
+  j.boton().espera(20); es(j, 'falla');
+  assert.equal(j.s.estado.logrado, false);
+});
+test('Predice en Memoria: dice a cuántos cm de la marca paró', () => {
+  const con = (marca) => {
+    const j = jugar('pid', 'Memoria').espera(1);
+    if (marca !== undefined) { j.p.tomar({}); j.s.pin = j.s.predice = marca; j.p.soltar({}); }
+    j.boton().hasta('falla');
+    // Ya casi no se mueve cuando se compara.
+    assert.ok(Math.abs(j.s.estado.v) < 1 && Math.abs(j.s.paro - 33) < 1, `paró en ${j.s.paro}, v=${j.s.estado.v}`);
+    return j.textos().detalle;
+  };
+  assert.match(con(28), /^Paró a 5 cm/);
+  assert.match(con(33), /Donde dijiste/);
+  assert.match(con(), /note el error/);
 });

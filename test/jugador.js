@@ -29,11 +29,12 @@ function jugar(id, nombre, [w, h] = [375, 430]) {
     boton: () => { p.boton(); return j; },
     pon: (k, v) => { p.cambiar(k, v); return j; },
     // Toma lo primero que se puede mover y lo lleva a un punto, pasando por en medio.
-    arrastra(destino, { soltar = true } = {}) {
-      const asa = juego.asas(p.s, j.m, p)[0];
+    // Con cual: 1 toma lo segundo (en PID, la pelota cuando también está la marca).
+    arrastra(destino, { soltar = true, cual = 0 } = {}) {
+      const asa = juego.asas(p.s, j.m, p)[cual];
       const ini = { x: asa.x, y: asa.y };
       const fin = typeof destino === 'function' ? destino(j.m, ini) : destino;
-      p.tomar(asa);
+      p.tomar(asa, ini);
       for (let k = 1; k <= 10; k++) {
         const q = { x: ini.x + ((fin.x - ini.x) * k) / 10, y: ini.y + ((fin.y - ini.y) * k) / 10 };
         asa.mover(q, { x: q.x - ini.x, y: q.y - ini.y });

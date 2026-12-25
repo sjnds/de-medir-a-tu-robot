@@ -8,12 +8,14 @@
 //   medidas(w, h, s)                   tamaños de la escena
 //   asas(s, m, partida)                lo que se puede tomar: { x, y, r | caja, eje, mover(p, d), tecla(dx, dy), soltar }
 //   dibujar(c, s, m, partida)
+//   s.pin, s.predice                  dónde está la marca de predicción; predice es null si no la tocó
 //   acciones, alPaso, alCambiar, repetir (opcionales)
 //
 // Un paso muestra una frase y, si hace falta, detalle, controles y un botón (con "accion" y "sigue").
 // "cuando" dice a qué paso ir según lo que ocurre:
 //   c.s   estado de la escena      c.t      segundos en este paso     c.valor      deslizadores
 //   c.toco  ya movió algo          c.sujeto lo tiene agarrado
+// "predice" pide poner una marca antes de ver qué pasa. Siempre se puede saltar con el botón.
 // "ayuda" aparece solo si la persona se tarda. "final" da la lección por hecha.
 (function (raiz) {
   const llamar = (algo, c) => (typeof algo === 'function' ? algo(c) : algo);
@@ -32,6 +34,7 @@
 
       contexto: () => ({ s: p.s, estado: p.s.estado, faltan: p.s.faltan, t: p.t, toco: p.toco, sujeto: p.sujeto, valor: p.valor }),
       irA(nombre) {
+        if (p.paso?.predice) p.tocoAlgo = false; // la pista pasa al objeto que sigue
         p.nombre = nombre;
         p.paso = leccion.pasos[nombre];
         p.t = 0;
@@ -63,7 +66,7 @@
         p.toco = p.tocoAlgo = true;
         juego.alCambiar?.(p.s, k, p);
       },
-      tomar(asa) { p.sujeto = p.toco = p.tocoAlgo = true; asa.tomar?.(); },
+      tomar(asa, punto) { p.sujeto = p.toco = p.tocoAlgo = true; asa.tomar?.(punto); },
       soltar(asa) {
         p.sujeto = false;
         if (asa.soltar?.() === 'sigue' && p.paso.sigue) p.irA(p.paso.sigue);

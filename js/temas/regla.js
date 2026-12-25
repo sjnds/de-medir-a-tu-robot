@@ -16,9 +16,17 @@
       tipo: 'tren', largo: 24, hasta: 24, unidades: [6, 4, 1],
       pasos: {
         inicio: { frase: 'Cubre la tabla con zapatos', ayuda: { tras: 6, texto: 'Arrastra hacia la derecha.', si: (c) => !c.toco }, cuando: [[(c) => c.s.lleno, 'grandes']] },
-        grandes: { frase: 'Mide 4 zapatos', boton: 'Usar zapatos chicos', accion: 'otraUnidad', sigue: 'otra' },
+        grandes: { frase: 'Mide 4 zapatos', boton: 'Usar zapatos chicos', accion: 'otraUnidad', sigue: 'predice' },
+        predice: { frase: '¿Hasta dónde llegan 4 chicos?', detalle: 'Pon tu marca en la tabla.', predice: true, boton: 'Probar', sigue: 'otra' },
         otra: { frase: 'Cúbrela otra vez', cuando: [[(c) => c.s.lleno, 'chicos']] },
-        chicos: { frase: 'Ahora mide 6 zapatos', detalle: 'La tabla no cambió.', boton: 'Usar la regla', accion: 'otraUnidad', sigue: 'regla' },
+        chicos: {
+          frase: 'La misma tabla: 6 zapatos',
+          detalle: ({ s }) => {
+            if (s.predice === null) return 'Cambió el zapato, no la tabla.';
+            const d = s.predice - 4 * s.l.unidades[1];
+            return Math.abs(d) <= 1 ? '¡Cuatro llegan justo a tu marca!' : d > 0 ? 'Cuatro no llegan a tu marca.' : 'Cuatro pasan de tu marca.';
+          },
+          boton: 'Usar la regla', accion: 'otraUnidad', sigue: 'regla' },
         regla: { frase: 'Mídela con la regla', cuando: [[(c) => c.s.lleno, 'logrado']] },
         logrado: { frase: 'Mide 24 centímetros', detalle: 'Un centímetro es igual para todos.', final: true },
       },
@@ -27,13 +35,14 @@
       nombre: 'El cero',
       tipo: 'cero', largo: 9, hasta: 14, x: -1,
       pasos: {
-        inicio: {
+        inicio: { frase: 'La punta marca 8', detalle: '¿Cuánto mide de verdad? Pon tu marca.', predice: true, boton: 'Medirlo', sigue: 'mide' },
+        mide: {
           frase: (c) => `La punta marca ${Math.round((c.s.x + c.s.largo) * 10) / 10}`,
-          detalle: '¿El lápiz mide eso?',
+          detalle: '¿Dónde debe empezar el lápiz?',
           ayuda: { tras: 8, texto: 'Arrastra el lápiz hasta el 0.' },
           cuando: [[(c) => c.s.x === 0 && !c.sujeto, 'logrado']],
         },
-        logrado: { frase: 'El lápiz mide 9 centímetros', detalle: 'Se mide desde el cero, no desde la orilla.', final: true },
+        logrado: { frase: 'El lápiz mide 9 centímetros', detalle: ({ s }) => (s.predice === null ? 'Se mide desde el cero, no desde la orilla.' : s.predice === s.largo ? '¡Como dijiste! Se mide desde el cero.' : `Dijiste ${s.predice}. Se mide desde el cero.`), final: true },
       },
     },
     {
@@ -105,6 +114,7 @@
       vuelta: 0, estirado: 0, lleno: false,
       mm: l.tipo === 'hueco', intento: null, bien: false, caida: 0,
       ojo: l.ojo,
+      pin: 4, predice: null,
     };
   }
 
@@ -124,6 +134,12 @@
 
   function asas(s, m, partida) {
     if (partida.paso.final && s.tipo !== 'ojo') return [];
+    if (partida.paso.predice) {
+      const { y, lado } = alfiler(s, m);
+      const poner = (x) => { s.pin = s.predice = limitar(Math.round(x), 0, s.tipo === 'tren' ? s.largo : s.l.hasta); };
+      const en = (p) => poner((p.x - m.x0) / m.cm);
+      return [{ x: m.x0 + s.pin * m.cm, y: y + lado * D.ALFILER, caja: [0, m.y - m.grueso - 70, m.w, m.y + m.alto + 60], eje: 'x', separacion: 22, tomar: (p) => { if (p) en(p); }, mover: en, tecla: (dx) => poner(s.pin + dx) }];
+    }
     const medio = m.x0 + (s.x + s.largo / 2) * m.cm;
     if (s.tipo === 'tren') {
       if (s.lleno) return [];
@@ -152,6 +168,8 @@
     }
     return [];
   }
+  // En la tabla el alfiler se clava desde arriba; en la regla, desde abajo para no tapar el lápiz.
+  const alfiler = (s, m) => (s.tipo === 'tren' ? { y: m.y - m.grueso - 6, lado: -1 } : { y: m.y + m.alto, lado: 1 });
   const ojoY = (m) => m.y - m.grueso * 3.6;
 
   function lapiz(c, x, y, largo, alto) {
@@ -183,7 +201,16 @@
     c.fill();
   }
 
-  function dibujar(c, s, m) {
+  function dibujar(c, s, m, partida) {
+    escena(c, s, m, partida);
+    const vale = s.tipo === 'cero' || (s.tipo === 'tren' && s.vuelta === 1);
+    if (partida.paso.predice || (vale && s.predice !== null)) {
+      const { y, lado } = alfiler(s, m);
+      D.prediccion(c, m.x0 + s.pin * m.cm, y, lado);
+    }
+  }
+
+  function escena(c, s, m, partida) {
     const { l } = s;
     const X = (cm) => m.x0 + cm * m.cm;
     const reglaBase = { x0: m.x0, y: m.y, cm: m.cm, desde: l.desde, hasta: l.hasta, alto: m.alto, mm: s.mm, rota: l.rota };
@@ -199,6 +226,7 @@
       if (u === 1) D.regla(c, reglaBase);
       else for (let x = 0; x < s.largo; x += u) zapato(c, X(x), m.y + m.alto * 0.1, u * m.cm, m.alto * 0.7);
       c.restore();
+      if (partida.paso.predice) return;
       if (!s.lleno) {
         D.circulo(c, X(s.estirado), m.y + m.alto / 2, 16, COLOR.blanco);
       } else if (u > 1) {
@@ -269,7 +297,8 @@
     crear, medidas, asas, dibujar,
     tick: (s, dt) => { if (s.intento !== null) s.caida = Math.min(1, s.caida + dt * 2.5); },
     acciones: {
-      otraUnidad: (s) => { s.vuelta += 1; s.estirado = 0; s.lleno = false; },
+      // El primer zapato chico ya se ve: sin él no habría cómo predecir.
+      otraUnidad: (s) => { s.vuelta += 1; s.estirado = s.vuelta === 1 ? s.l.unidades[1] : 0; s.lleno = false; },
       milimetros: (s) => { s.mm = true; },
       comprobar: (s, valor, partida) => {
         s.intento = valor[partida.paso.controles[0]];

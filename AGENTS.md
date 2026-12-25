@@ -47,11 +47,11 @@ Un paso se marca solo cuando se cumple su criterio de "listo".
   - Listo: otra persona dio el taller o armó el módulo sin el autor.
 - [ ] **10. Más temas del temario**, en el orden de abajo. Se adelantó una parte a pedido del autor: 6 de 37 temas (36 de 222 lecciones) se juegan, sin probar con personas.
 
-## Ideas para agregar (propuestas, sin aprobar)
+## Ideas para agregar (solo la 1 está aprobada)
 
 Regla: sin dependencias, sin cuentas y sin mandar datos. Hoy toda la página transfiere unos 44 KB; una idea que la duplique necesita una buena razón.
 
-1. **Predice antes de probar:** tocar dónde crees que va a parar, y luego verlo. Predecir primero ayuda a observar mejor; la evidencia encontrada es de estudios pequeños.
+1. **Predice antes de probar** (hecha en Compara, El cero, Fuerza y Memoria): tocar dónde crees que va a parar, y luego verlo. Predecir primero ayuda a observar mejor; la evidencia encontrada es de estudios pequeños.
 2. **Repaso corto:** al volver otro día, un reto de un tema ya hecho. Yang et al. (2021), citado en los resultados de búsqueda, reporta g = 0.50 para cuestionarios en salones; falta leer el original.
 3. **Usar sin internet después de la primera visita** (service worker).
 4. **Hoja imprimible por tema** con la actividad de "Con cosas reales".
@@ -176,6 +176,7 @@ Valores elegidos para que la idea se note, **no medidos**. Se comparan con pieza
 | 2026-12-24 | Un motor común y un archivo por tema | Agregar un tema no toca los demás, y las pruebas juegan con el mismo motor que la página |
 | 2026-12-24 | Un error se muestra en la escena (la pieza no entra, el vaso cae), no como "incorrecto" | La persona ve por qué falló y cuánto le faltó |
 | 2026-12-24 | El botón del inicio lleva a Regla y no a la pelota | Es el principio del camino |
+| 2026-12-25 | Predecir solo en 4 lecciones, con botón para saltar y sin puntos | Sirve donde el resultado sorprende. En las demás, la respuesta ya es una predicción o el resultado se conoce |
 | 2026-12-25 | Repositorio público, MIT para el código y CC BY 4.0 para `docs/` | Aprobado por el autor |
 
 ## Pruebas con personas
@@ -198,3 +199,4 @@ Sin pruebas con alumnos todavía. Primera opinión del autor (2026-12-23): difí
 - **2026-12-24:** se consultaron siete temarios y lecciones, y se escribió el temario de 37 temas (222 lecciones planeadas, 6 jugables). La página tiene ahora inicio con todos los temas y un mapa por tema. Pasan 18 pruebas; los 37 mapas se abrieron en 375 px sin desbordes. El contenido lo redactó la IA y falta que lo revisen el autor y un docente.
 - **2026-12-24:** se separó el motor y se construyeron Regla, Transportador, Distancia, Señal con ruido y Servo (30 lecciones nuevas; 36 jugables). Pasan 52 pruebas, con un recorrido automático de cada lección nueva. En el navegador se abrieron las 36 en 375 px y 1280 px sin desbordes; solo algunas se jugaron ahí con gestos o teclado. Todo lo escribió la IA a pedido del autor. Falta celular real, personas y revisión de un docente.
 - **2026-12-25:** se publicó la versión 0.1 en GitHub Pages. Se comprobó que cargan todos los archivos y que abren las 36 lecciones en el enlace público, en tamaño de celular emulado. Se buscaron ideas para agregar sin volver pesada la página.
+- **2026-12-25:** se agregó "Predice antes de probar": un alfiler con "?" que se pone antes de ver el resultado y se compara al final. La predicción no se guarda ni se envía. Pasan 56 pruebas; se jugó en el navegador con toque, arrastre y teclado. Publicado el mismo día. Falta verlo con personas.

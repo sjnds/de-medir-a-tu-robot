@@ -28,13 +28,13 @@
       nombre: 'Fuerza',
       valores: { p: 1 },
       pasos: {
-        inicio: { frase: 'Ahora la regla se mueve sola', boton: SOLTAR, sigue: 'prueba' },
+        inicio: { frase: '¿Dónde se detendrá la pelota?', detalle: 'La regla se mueve sola. Pon tu marca.', predice: true, boton: SOLTAR, sigue: 'prueba' },
         prueba: {
           frase: 'Cambia la fuerza',
           controles: ['p'],
           cuando: [[(c) => c.t > (c.toco ? 8 : 14), 'falla']],
         },
-        falla: { frase: 'Siempre se pasa', detalle: 'Le falta un freno.', controles: ['p'], final: true },
+        falla: { frase: 'Siempre se pasa', detalle: 'No se detiene en ningún lado. Necesita un freno.', controles: ['p'], final: true },
       },
     },
     {
@@ -55,11 +55,15 @@
       mundo: { mesa: 5 },
       valores: { p: 1, i: 0, d: 0.4 },
       pasos: {
-        inicio: { frase: 'La mesa está chueca', boton: SOLTAR, sigue: 'prueba' },
-        prueba: { frase: '¿Llegará a la marca?', cuando: [[(c) => c.t > 4, 'falla']] },
+        inicio: { frase: '¿Dónde se detendrá ahora?', detalle: 'La mesa está chueca. Pon tu marca.', predice: true, boton: SOLTAR, sigue: 'prueba' },
+        prueba: { frase: '¿Llegará a la zona blanca?', cuando: [[(c) => c.t > 4, 'falla']] },
         falla: {
           frase: 'Se detiene fuera',
-          detalle: 'Dale memoria para que note el error.',
+          detalle: ({ s }) => {
+            if (s.predice === null) return 'Dale memoria para que note el error.';
+            const d = Math.round(Math.abs(s.paro - s.predice));
+            return d <= 1 ? '¡Donde dijiste! Ahora dale memoria.' : `Paró a ${d} cm de tu marca. Dale memoria.`;
+          },
           controles: ['i'],
           cuando: [[(c) => c.estado.logrado && c.valor.i > 0, 'logrado']],
         },
@@ -110,7 +114,7 @@
 
   function crear(leccion) {
     // sujeta: la pelota no rueda, espera o la tiene la persona.
-    const s = { leccion, faltan: leccion.marcas?.length || 0, sujeta: !leccion.aMano, angulo: 0, flecha: 0, rastro: [], reloj: 0 };
+    const s = { leccion, faltan: leccion.marcas?.length || 0, sujeta: !leccion.aMano, angulo: 0, flecha: 0, rastro: [], reloj: 0, pin: CONFIG.inicio + 5, predice: null, paro: 0 };
     colocar(s);
     return s;
   }
@@ -146,7 +150,28 @@
     return { x: m.cx + x * Math.cos(a) + m.radio * Math.sin(a), y: m.cy + x * Math.sin(a) - m.radio * Math.cos(a) };
   }
 
-  function asas(s, m) {
+  // Pasa un punto de la pantalla a la regla inclinada: x en cm, y en píxeles bajo su borde.
+  function enRegla(s, m, p) {
+    const a = (s.estado.angulo + s.estado.mesa) * D.RAD;
+    const dx = p.x - m.cx;
+    const dy = p.y - m.cy;
+    return { x: (dx * Math.cos(a) + dy * Math.sin(a)) / m.cm + CONFIG.largo / 2, y: dy * Math.cos(a) - dx * Math.sin(a) };
+  }
+
+  function asaPrediccion(s, m) {
+    const a = (s.estado.angulo + s.estado.mesa) * D.RAD;
+    const x = (s.pin - CONFIG.largo / 2) * m.cm;
+    const y = m.alto + D.ALFILER;
+    const poner = (cm) => { s.pin = s.predice = limitar(cm, 0, CONFIG.largo); };
+    const en = (p) => poner(enRegla(s, m, p).x);
+    return {
+      x: m.cx + x * Math.cos(a) - y * Math.sin(a), y: m.cy + x * Math.sin(a) + y * Math.cos(a), eje: 'x', separacion: 22,
+      toca: (p) => { const { y: bajo } = enRegla(s, m, p); return bajo >= 0 && bajo <= y + 40; },
+      tomar: (p) => { if (p) en(p); }, mover: en, tecla: (dx) => poner(s.pin + dx),
+    };
+  }
+
+  function asas(s, m, partida) {
     if (s.leccion.aMano) {
       return [{
         x: m.cx + m.largo / 2, y: m.cy + m.alto / 2, caja: [0, 0, m.w, m.h], eje: 'y', separacion: m.alto / 2 + 10,
@@ -158,7 +183,7 @@
     }
     const e = s.estado;
     const poner = (x) => { e.x = limitar(x, 0, CONFIG.largo); };
-    return [{
+    return [...(partida.paso.predice ? [asaPrediccion(s, m)] : []), {
       ...centro(s, m), r: Math.max(m.radio * 1.6, 30),
       tomar: () => { s.sujeta = true; e.logrado = false; },
       mover: (p) => poner((p.x - m.cx) / m.cm + CONFIG.largo / 2),
@@ -167,7 +192,7 @@
     }];
   }
 
-  function dibujar(c, s, m) {
+  function dibujar(c, s, m, partida) {
     const e = s.estado;
     const px = (x) => (x - CONFIG.largo / 2) * m.cm;
     const quieta = e.dentro >= CONFIG.tiempoQuieta;
@@ -212,6 +237,7 @@
     }
     c.stroke();
     D.circulo(c, 0, m.alto * 0.68, m.alto * 0.16, COLOR.tinta);
+    if (partida.paso.predice || s.predice !== null) D.prediccion(c, px(s.pin), m.alto, 1);
     c.restore();
 
     // Sombra: donde el robot cree que está la pelota.
@@ -248,7 +274,10 @@
       d: { texto: 'Freno', min: 0, max: 1, step: 0.02 },
     },
     crear, tick, medidas, asas, dibujar,
-    alPaso: (s, nombre, partida) => { if (nombre !== 'inicio' && !partida.sujeto) s.sujeta = false; },
+    alPaso: (s, nombre, partida) => {
+      if (nombre !== 'inicio' && !partida.sujeto) s.sujeta = false;
+      if (nombre === 'falla') s.paro = s.estado.x; // para comparar con la predicción
+    },
     alCambiar: (s) => { s.estado.logrado = false; s.estado.dentro = 0; },
     repetir: { texto: 'Volver a soltar', accion: (s) => { colocar(s); s.sujeta = false; } },
   };

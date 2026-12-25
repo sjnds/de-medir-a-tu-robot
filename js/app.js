@@ -182,7 +182,8 @@
     c.clearRect(0, 0, m.w, m.h);
     juego.dibujar(c, partida.s, m, partida);
     // Pista única: desaparece al primer toque.
-    if (!partida.tocoAlgo && !partida.paso.final) {
+    const faltaPredecir = partida.paso.predice && partida.s.predice === null;
+    if ((!partida.tocoAlgo || faltaPredecir) && !partida.paso.final) {
       for (const a of juego.asas(partida.s, m, partida)) if (a.eje) D.pista(c, a.x, a.y, a.eje, a.separacion);
     }
   }
@@ -207,7 +208,7 @@
     const r = lienzo.getBoundingClientRect();
     return { x: ev.clientX - r.left, y: ev.clientY - r.top };
   }
-  const dentro = (a, p) => (a.caja && p.x >= a.caja[0] && p.x <= a.caja[2] && p.y >= a.caja[1] && p.y <= a.caja[3]) || (a.r && Math.hypot(p.x - a.x, p.y - a.y) <= a.r);
+  const dentro = (a, p) => a.toca?.(p) || (a.caja && p.x >= a.caja[0] && p.x <= a.caja[2] && p.y >= a.caja[1] && p.y <= a.caja[3]) || (a.r && Math.hypot(p.x - a.x, p.y - a.y) <= a.r);
 
   lienzo.addEventListener('pointerdown', (ev) => {
     if (mano) return;
@@ -215,7 +216,7 @@
     const asa = asas().find((a) => dentro(a, p));
     if (!asa) return;
     mano = { asa, id: ev.pointerId, ...p };
-    partida.tomar(asa);
+    partida.tomar(asa, p);
     lienzo.setPointerCapture(ev.pointerId);
     lienzo.style.cursor = 'grabbing';
   });

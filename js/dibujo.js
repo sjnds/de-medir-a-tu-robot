@@ -118,6 +118,14 @@
     c.fill();
   }
 
+  // Predicción de la persona: un alfiler con "?". La punta toca (x, y); lado 1 cuelga, -1 va arriba.
+  const ALFILER = 34;
+  function prediccion(c, x, y, lado) {
+    linea(c, [[x, y], [x, y + lado * ALFILER]], { ancho: 3 });
+    circulo(c, x, y + lado * ALFILER, 14, COLOR.tinta);
+    texto(c, '?', x, y + lado * ALFILER + 1, { tam: 18, color: COLOR.blanco });
+  }
+
   // Azar repetible: la misma lección se comporta igual cada vez, y las pruebas también.
   function azar(semilla) {
     let a = semilla;
@@ -129,7 +137,7 @@
     };
   }
 
-  const api = { COLOR, RAD, limitar, texto, linea, circulo, regla, polar, sector, transportador, robot, pista, azar };
+  const api = { COLOR, RAD, limitar, texto, linea, circulo, regla, polar, sector, transportador, robot, pista, prediccion, ALFILER, azar };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.Dibujo = api;
 })(typeof window !== 'undefined' ? window : globalThis);

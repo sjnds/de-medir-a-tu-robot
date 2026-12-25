@@ -32,6 +32,7 @@ Dura unos 15 minutos por persona. Se prueba el simulador, no a la persona: díse
 - Dónde se atoró y cuánto tiempo:
 - Qué ayuda le di:
 - Qué tocó primero:
+- ¿Puso la marca "?" o se la saltó? ¿Qué dijo al ver el resultado?:
 - ¿Lo logró a mano? ¿Hasta qué lección llegó?:
 - Respuestas finales, con sus palabras:
 - Lo que yo cambiaría:
