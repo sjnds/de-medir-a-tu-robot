@@ -23,18 +23,18 @@ Un paso se marca solo cuando se cumple su criterio de "listo".
 - [x] **1. Simulador e interfaz simple.** El autor pidió rehacer la primera versión y aprobó el estilo de la segunda, salvo la instrucción inicial, que era pesada y ya se quitó.
 - [x] **2. Seis lecciones y mapa.** A mano, Fuerza, Freno, Memoria, Sensor lento y Reto final.
   - Listo: las pruebas pasan y las seis se recorren completas en el navegador.
-- [ ] **2b. Publicar una versión 0.1** README, licencias, repositorio y enlace web: hechos el 2026-12-25. Falta abrirla en un celular real.
+- [x] **2b. Publicar una versión 0.1** README, licencias, repositorio y enlace web: hechos el 2026-12-25. El autor la probó en su celular; falta anotar modelo, navegador y si algo costó.
   - Listo: el enlace abre y funciona en un celular real.
 - [ ] **3. Probar con 2 personas.** Observar sin explicar, con `docs/prueba-con-personas.md`.
   - Listo: hay notas reales en "Pruebas con personas" y una lista de cambios.
 - [ ] **4. Corregir lo observado.**
   - Listo: cada problema está corregido o descartado con su razón.
-- [ ] **5. Medir si se aprende.** 3 a 5 preguntas antes y después, más una de transferencia.
+- [ ] **5. Medir si se aprende.** 3 a 5 preguntas antes y después, más una de transferencia. Preparado en `docs/antes-y-despues.md`; falta usarlo.
   - Listo: una persona completa todo sin ayuda.
 
 ### Etapa B: de la pantalla a la mesa
 
-- [ ] **6. Prototipo físico.** Pelota sobre barra, servo, sensor de distancia y microcontrolador.
+- [ ] **6. Prototipo físico.** Pelota sobre barra, servo, sensor de distancia y microcontrolador. Preparado en `prototipo/`; falta tener piezas y armarlo.
   - Listo: funciona, y hay lista de piezas con costos reales y guía de armado.
 - [ ] **7. Simulador contra realidad.** Graficar ambos y explicar las diferencias.
   - Listo: datos medidos y gráfica reproducible en el repositorio.
@@ -137,6 +137,8 @@ Cada una parte de una falla que se ve. El contenido está en `js/temas/pid.js`. 
 | `docs/investigacion-temario.md` | Temarios consultados y límites |
 | `js/app.js` | Inicio, mapa, pantalla de lección, progreso y manos (arrastre y teclado); no conoce ningún tema |
 | `test/` | Modelo del PID, contenido y un recorrido completo por lección con el mismo motor de la página (`jugador.js`) |
+| `docs/antes-y-despues.md` | Preguntas, calificación y tabla para el paso 5 |
+| `prototipo/` | Guía de armado y programa para Arduino Uno; `control.h` se prueba contra el simulador |
 | `docs/prueba-con-personas.md` | Guion y hoja de notas para el paso 3 |
 | `docs/investigacion-interfaz.md` | Estudios consultados, qué se leyó y sus límites |
 | `.claude/skills/interfaces-para-aprender/` | Guía de diseño que el agente sigue en cada pantalla |
@@ -185,6 +187,8 @@ Valores elegidos para que la idea se note, **no medidos**. Se comparan con pieza
 | 2026-12-25 | El repaso es el reto final con otros datos, uno a la vez y sin avisos de atraso | Con los mismos datos bastaría recordar el número. Esperas de 1, 3, 7 y 21 días: elegidas, no sacadas de un estudio |
 | 2026-12-25 | Las hojas no usan electricidad | Se pueden hacer en cualquier salón y sin supervisión técnica |
 | 2026-12-25 | Sin internet: primero la red y luego lo guardado | Así nadie se queda con una versión vieja |
+| 2026-12-25 | Programa para Arduino Uno mientras no se sepa qué placa hay | Trabaja a 5 V, igual que el sensor y el servo. Con ESP32 cambian conexiones y librería |
+| 2026-12-25 | El control de la placa vive en `control.h`, sin nada de Arduino | Se puede compilar y probar en la computadora antes de tener piezas |
 | 2026-12-25 | Repositorio público, MIT para el código y CC BY 4.0 para `docs/` | Aprobado por el autor |
 
 ## Pruebas con personas
@@ -209,3 +213,4 @@ Sin pruebas con alumnos todavía. Primera opinión del autor (2026-12-23): difí
 - **2026-12-25:** se publicó la versión 0.1 en GitHub Pages. Se comprobó que cargan todos los archivos y que abren las 36 lecciones en el enlace público, en tamaño de celular emulado. Se buscaron ideas para agregar sin volver pesada la página.
 - **2026-12-25:** se agregó "Predice antes de probar": un alfiler con "?" que se pone antes de ver el resultado y se compara al final. La predicción no se guarda ni se envía. Pasan 56 pruebas; se jugó en el navegador con toque, arrastre y teclado. Publicado el mismo día. Falta verlo con personas.
 - **2026-12-25:** se agregaron el repaso, una hoja imprimible por tema jugable y el uso sin internet. Pasan 61 pruebas. En el navegador se completó el repaso de Regla, se abrieron las seis hojas en 375 px, se imprimieron a PDF (una página cada una) y la página abrió con el servidor apagado. Las hojas las redactó la IA y nadie las ha hecho todavía.
+- **2026-12-25:** el autor probó la página en su celular. Se prepararon el cuestionario de antes y después, y el programa y la guía del prototipo. En simulación (60 ms entre medidas, ruido y ecos perdidos) los valores iniciales dejan la pelota a menos de 2 cm; con fuerza 1.2 no se calma. Pasan 68 pruebas. Nada se ha cargado en una placa ni usado con personas.

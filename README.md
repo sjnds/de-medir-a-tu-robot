@@ -26,11 +26,15 @@ También puedes descargar el repositorio y abrir `index.html` con doble clic. No
 
 Lo más útil ahora es probarlo con alguien y contar dónde se atoró. Hay una [guía para hacerlo](docs/prueba-con-personas.md); no publiques nombres ni fotos de menores.
 
-Para cambiar o agregar un tema: cada uno vive en un archivo de `js/temas/`, y `js/motor.js` explica su forma. Las pruebas se corren con Node, sin instalar paquetes:
+Para cambiar o agregar un tema: cada uno vive en un archivo de `js/temas/`, y `js/motor.js` explica su forma. Las pruebas se corren con Node, sin instalar paquetes. Las del prototipo usan además un compilador de C++ y se saltan si no hay:
 
 ```
 node --test
 ```
+
+## De la pantalla a la mesa
+
+En [prototipo/](prototipo/README.md) está la guía y el programa para construir la pelota sobre la regla con un Arduino Uno. Todavía no se ha construido.
 
 ## Licencia
 
