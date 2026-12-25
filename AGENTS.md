@@ -11,7 +11,8 @@ El plan es amplio, pero se construye **un tema a la vez**. Para el portafolio va
 ## Estado actual
 
 - **Paso en curso:** 3, probar con 2 personas (le toca al autor)
-- **Última actualización:** 2026-12-24
+- **Última actualización:** 2026-12-25
+- **Publicado:** https://sjnds.github.io/de-medir-a-tu-robot/ (código en https://github.com/sjnds/de-medir-a-tu-robot). Cada `push` a `main` actualiza la página.
 
 ## Roadmap
 
@@ -22,7 +23,7 @@ Un paso se marca solo cuando se cumple su criterio de "listo".
 - [x] **1. Simulador e interfaz simple.** El autor pidió rehacer la primera versión y aprobó el estilo de la segunda, salvo la instrucción inicial, que era pesada y ya se quitó.
 - [x] **2. Seis lecciones y mapa.** A mano, Fuerza, Freno, Memoria, Sensor lento y Reto final.
   - Listo: las pruebas pasan y las seis se recorren completas en el navegador.
-- [ ] **2b. Publicar una versión 0.1** (propuesta, falta el visto bueno del autor). README, licencia, repositorio y enlace web, para probarla en celulares reales.
+- [ ] **2b. Publicar una versión 0.1** README, licencias, repositorio y enlace web: hechos el 2026-12-25. Falta abrirla en un celular real.
   - Listo: el enlace abre y funciona en un celular real.
 - [ ] **3. Probar con 2 personas.** Observar sin explicar, con `docs/prueba-con-personas.md`.
   - Listo: hay notas reales en "Pruebas con personas" y una lista de cambios.
@@ -45,6 +46,20 @@ Un paso se marca solo cuando se cumple su criterio de "listo".
 - [ ] **9. Publicar la versión 1.0.** Guía docente, español e inglés, video corto.
   - Listo: otra persona dio el taller o armó el módulo sin el autor.
 - [ ] **10. Más temas del temario**, en el orden de abajo. Se adelantó una parte a pedido del autor: 6 de 37 temas (36 de 222 lecciones) se juegan, sin probar con personas.
+
+## Ideas para agregar (propuestas, sin aprobar)
+
+Regla: sin dependencias, sin cuentas y sin mandar datos. Hoy toda la página transfiere unos 44 KB; una idea que la duplique necesita una buena razón.
+
+1. **Predice antes de probar:** tocar dónde crees que va a parar, y luego verlo. Predecir primero ayuda a observar mejor; la evidencia encontrada es de estudios pequeños.
+2. **Repaso corto:** al volver otro día, un reto de un tema ya hecho. Yang et al. (2021), citado en los resultados de búsqueda, reporta g = 0.50 para cuestionarios en salones; falta leer el original.
+3. **Usar sin internet después de la primera visita** (service worker).
+4. **Hoja imprimible por tema** con la actividad de "Con cosas reales".
+5. **Conectar una placa por USB** (Web Serial) para el paso 7. Necesita HTTPS y no funciona en todos los navegadores.
+
+No conviene por ahora: cuentas, rankings, rachas, una IA que responda ni librerías 3D.
+
+Fuentes: [TU Delft, predecir y observar](https://interactivetextbooks.tudelft.nl/showthephysics/Pedagogy/PoE.html), [Karpicke 2025, repaso](https://learninglab.psych.purdue.edu/downloads/2025/2025_Karpicke_Retrieval_Based_Learning_Review.pdf), [MDN, Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API). Se leyeron resúmenes de búsqueda, no los textos completos.
 
 ## Temario
 
@@ -161,6 +176,7 @@ Valores elegidos para que la idea se note, **no medidos**. Se comparan con pieza
 | 2026-12-24 | Un motor común y un archivo por tema | Agregar un tema no toca los demás, y las pruebas juegan con el mismo motor que la página |
 | 2026-12-24 | Un error se muestra en la escena (la pieza no entra, el vaso cae), no como "incorrecto" | La persona ve por qué falló y cuánto le faltó |
 | 2026-12-24 | El botón del inicio lleva a Regla y no a la pelota | Es el principio del camino |
+| 2026-12-25 | Repositorio público, MIT para el código y CC BY 4.0 para `docs/` | Aprobado por el autor |
 
 ## Pruebas con personas
 
@@ -172,7 +188,6 @@ Sin pruebas con alumnos todavía. Primera opinión del autor (2026-12-23): difí
 - ¿Qué edad tienen los compañeros que lo probarán?
 - ¿Ya hay Arduino, ESP32, servo o sensor?
 - ¿Cuándo es la solicitud?
-- ¿Qué licencia? Propuesta: MIT para el código y CC BY 4.0 para las guías.
 
 ## Bitácora
 
@@ -182,3 +197,4 @@ Sin pruebas con alumnos todavía. Primera opinión del autor (2026-12-23): difí
 - **2026-12-23:** el autor dio el visto bueno a las lecciones. Se agregó "Camino al portafolio" y se propuso adelantar una publicación 0.1 para poder probar en celulares.
 - **2026-12-24:** se consultaron siete temarios y lecciones, y se escribió el temario de 37 temas (222 lecciones planeadas, 6 jugables). La página tiene ahora inicio con todos los temas y un mapa por tema. Pasan 18 pruebas; los 37 mapas se abrieron en 375 px sin desbordes. El contenido lo redactó la IA y falta que lo revisen el autor y un docente.
 - **2026-12-24:** se separó el motor y se construyeron Regla, Transportador, Distancia, Señal con ruido y Servo (30 lecciones nuevas; 36 jugables). Pasan 52 pruebas, con un recorrido automático de cada lección nueva. En el navegador se abrieron las 36 en 375 px y 1280 px sin desbordes; solo algunas se jugaron ahí con gestos o teclado. Todo lo escribió la IA a pedido del autor. Falta celular real, personas y revisión de un docente.
+- **2026-12-25:** se publicó la versión 0.1 en GitHub Pages. Se comprobó que cargan todos los archivos y que abren las 36 lecciones en el enlace público, en tamaño de celular emulado. Se buscaron ideas para agregar sin volver pesada la página.
