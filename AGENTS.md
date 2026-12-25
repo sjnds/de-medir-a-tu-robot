@@ -126,6 +126,7 @@ Cada una parte de una falla que se ve. El contenido está en `js/temas/pid.js`. 
 | `index.html`, `css/estilo.css` | Página y apariencia |
 | `js/fisica.js` | Modelo y controlador, sin nada de pantalla |
 | `js/temas/*.js` | Un archivo por tema: arriba el contenido de sus lecciones, abajo su escena |
+| `js/portada.js` | Bienvenida: la regla que se vuelve robot |
 | `js/motor.js` | Pasos de una lección, sin pantalla; explica la forma de un tema |
 | `js/repaso.js` | Progreso guardado y cuándo toca repasar |
 | `js/hojas.js` | Actividades con cosas reales, una por tema; se ven en `#<id>/hoja` |
@@ -183,7 +184,8 @@ Valores elegidos para que la idea se note, **no medidos**. Se comparan con pieza
 | 2026-12-24 | Construir 5 temas antes de probar con personas | Lo pidió el autor. Riesgo: un error de diseño se repite en todos; la prueba con 2 personas sigue siendo el paso en curso |
 | 2026-12-24 | Un motor común y un archivo por tema | Agregar un tema no toca los demás, y las pruebas juegan con el mismo motor que la página |
 | 2026-12-24 | Un error se muestra en la escena (la pieza no entra, el vaso cae), no como "incorrecto" | La persona ve por qué falló y cuánto le faltó |
-| 2026-12-24 | El botón del inicio lleva a Regla y no a la pelota | Es el principio del camino |
+| 2026-12-24 | El botón del inicio lleva a Regla y no a la pelota | Es el principio del camino. Si ya hay progreso, dice "Seguir" y lleva a la lección pendiente |
+| 2026-12-25 | La bienvenida es una regla que se arma al arrastrar la pelota, no un texto que explica | Presenta el proyecto con su propio método: tocar primero. Cada pieza es una etapa del temario |
 | 2026-12-25 | Predecir solo en 4 lecciones, con botón para saltar y sin puntos | Sirve donde el resultado sorprende. En las demás, la respuesta ya es una predicción o el resultado se conoce |
 | 2026-12-25 | El repaso es el reto final con otros datos, uno a la vez y sin avisos de atraso | Con los mismos datos bastaría recordar el número. Esperas de 1, 3, 7 y 21 días: elegidas, no sacadas de un estudio |
 | 2026-12-25 | Las hojas no usan electricidad | Se pueden hacer en cualquier salón y sin supervisión técnica |
@@ -217,3 +219,4 @@ Sin pruebas con alumnos todavía. Primera opinión del autor (2026-12-23): difí
 - **2026-12-25:** se agregaron el repaso, una hoja imprimible por tema jugable y el uso sin internet. Pasan 61 pruebas. En el navegador se completó el repaso de Regla, se abrieron las seis hojas en 375 px, se imprimieron a PDF (una página cada una) y la página abrió con el servidor apagado. Las hojas las redactó la IA y nadie las ha hecho todavía.
 - **2026-12-25:** el autor probó la página en su celular. Se prepararon el cuestionario de antes y después, y el programa y la guía del prototipo. En simulación (60 ms entre medidas, ruido y ecos perdidos) los valores iniciales dejan la pelota a menos de 2 cm; con fuerza 1.2 no se calma. Pasan 68 pruebas. Nada se ha cargado en una placa ni usado con personas.
 - **2026-12-25:** se publicaron el prototipo y el cuestionario. Se prepararon y publicaron la herramienta para comparar con datos reales y el plan del taller. Pasan 71 pruebas; la herramienta solo se ha usado con datos simulados y el taller no se ha dado.
+- **2026-12-25:** se creó la bienvenida y la presentación del proyecto (qué es, cuánto se juega hoy, quién lo hizo y con qué ayuda). Pasan 75 pruebas; se revisó en 375 y 1280 px. Aprobada por el autor y publicada. Faltan sus propias palabras sobre por qué lo hace.

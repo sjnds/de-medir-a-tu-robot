@@ -15,10 +15,10 @@ body {
 a { color: inherit; }
 
 /* El inicio es una regla: cada marca numerada es un tema y las etapas son tramos. */
-#inicio { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-.jugar { display: inline-block; margin: 1rem 0 1.75rem; padding: .7rem 1.4rem; border-radius: 24px; background: #c9241d; color: #fff; font-weight: 700; text-decoration: none; }
-#temas { position: relative; padding: 1rem 0; }
-#temas::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4.5rem; background: var(--regla); }
+#inicio > div, #inicio > section + section, #proyecto { max-width: 34rem; margin: 0 auto; padding: 0 1.25rem; }
+.jugar { display: inline-block; padding: .7rem 1.4rem; border-radius: 24px; background: #c9241d; color: #fff; font-weight: 700; text-decoration: none; }
+#inicio #temas { position: relative; margin-top: 2.5rem; padding: 1rem 1.25rem; }
+#temas::before { content: ""; position: absolute; inset: 0 auto 0 1.25rem; width: 4.5rem; background: var(--regla); }
 #temas section { position: relative; }
 #temas h2 { margin: 0; padding: 1.5rem 0 .4rem 6rem; font-size: 1.05rem; font-weight: 500; }
 #temas ol { list-style: none; margin: 0; padding: 0; }
@@ -29,7 +29,25 @@ a { color: inherit; }
 #temas .completo b { background: #177a46; }
 #temas a:hover span { text-decoration: underline; text-underline-offset: 4px; }
 
-#repaso { display: block; width: fit-content; margin: -.6rem 0 1.5rem; padding: .4rem 0; font-weight: 700; text-underline-offset: 4px; }
+#repaso { display: block; padding: .4rem 0; font-weight: 700; text-underline-offset: 4px; }
+
+/* La portada ocupa la primera pantalla: el nombre, el robot que se arma y dónde empezar. */
+#portada { display: grid; grid-template-rows: auto 1fr auto auto auto; min-height: 34rem; height: 100vh; height: 100svh; padding: 2rem 0 1.5rem; text-align: center; }
+#portada h1 { padding: 0 1.25rem; font-size: clamp(2.7rem, 8.5vw, 6.5rem); font-weight: 800; line-height: .98; letter-spacing: -.03em; }
+#armar { touch-action: pan-y; cursor: grab; }
+#armar:active { cursor: grabbing; }
+#portada p { margin: 0 auto; padding: 0 1.25rem; }
+#etapa { min-height: 5rem; font-size: 1.2rem; }
+#etapa b { display: block; font-size: 1.6rem; line-height: 1.2; }
+.acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; }
+#ver-temas { background: none; text-decoration: underline; text-underline-offset: 4px; }
+#ver-temas:focus-visible { outline-color: var(--tinta); }
+#presenta { padding-top: 3rem !important; }
+#presenta:focus { outline: none; }
+#presenta p, #proyecto p { margin: 0 0 .9rem; max-width: none; text-wrap: pretty; }
+#presenta p:first-child { font-size: 1.5rem; line-height: 1.35; font-weight: 700; }
+#proyecto { padding-top: 3rem !important; padding-bottom: 4rem !important; }
+#proyecto p:last-child a { display: inline-block; margin-right: 1.5rem; padding: .6rem 0; font-weight: 700; }
 
 /* La hoja se lee en pantalla y se imprime en una página. */
 #hoja { max-width: 42rem; margin: 0 auto; padding: 0 1.25rem 3rem; }

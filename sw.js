@@ -4,7 +4,7 @@
 const GUARDADO = 'de-medir-a-tu-robot';
 const ARCHIVOS = [
   './', 'css/estilo.css',
-  'js/fisica.js', 'js/temario.js', 'js/repaso.js', 'js/hojas.js', 'js/dibujo.js', 'js/motor.js',
+  'js/fisica.js', 'js/temario.js', 'js/repaso.js', 'js/hojas.js', 'js/dibujo.js', 'js/portada.js', 'js/motor.js',
   'js/temas/regla.js', 'js/temas/angulos.js', 'js/temas/distancia.js', 'js/temas/filtros.js', 'js/temas/servo.js', 'js/temas/pid.js',
   'js/app.js',
 ];

@@ -44,6 +44,13 @@
       $('repaso').href = `#${toca}/repaso`;
       $('repaso').textContent = `¿Todavía te sale? ${TEMAS.find((t) => t.id === toca).nombre}`;
     }
+    // Quien ya empezó sigue donde se quedó.
+    const jugables = TEMAS.filter((t) => t.listo);
+    const abierto = jugables.find((t) => t.lecciones.some((_, k) => estaHecha(t, k)) && t.lecciones.some((_, k) => !estaHecha(t, k)));
+    const k = abierto ? abierto.lecciones.findIndex((_, i) => !estaHecha(abierto, i)) : 0;
+    $('empezar').href = abierto ? `#${abierto.id}/${k + 1}` : '#regla';
+    $('empezar').textContent = abierto ? `Seguir: ${abierto.lecciones[k][0]}` : 'Empezar a medir';
+    $('cuantos').textContent = `Son ${TEMAS.length} temas en ${TEMARIO.length} etapas. Hoy se juegan ${jugables.length}; los demás son el plan.`;
     let n = 0;
     $('temas').replaceChildren(...TEMARIO.map((e) => {
       const seccion = crear('section');
@@ -305,6 +312,13 @@
 
   // Sin internet: solo funciona en la web; con doble clic no hace falta.
   if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('sw.js').catch(() => {});
+
+  window.Portada.montar($('armar'), $('etapa').querySelector('b'), $('etapa').querySelector('span'));
+  $('ver-temas').addEventListener('click', () => {
+    const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('presenta').focus({ preventScroll: true });
+    $('presenta').scrollIntoView({ behavior: calma ? 'auto' : 'smooth' });
+  });
 
   window.addEventListener('hashchange', abrir);
   abrir();

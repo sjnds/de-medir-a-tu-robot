@@ -10,10 +10,26 @@
 </head>
 <body>
   <main id="inicio">
-    <h1>De medir a tu robot</h1>
-    <a class="jugar" href="#regla">Empezar a medir</a>
-    <a id="repaso" hidden></a>
+    <section id="portada">
+      <h1>De medir a tu robot</h1>
+      <canvas id="armar" tabindex="0" role="slider" aria-label="Arma el robot llevando la pelota por la regla" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="Arrastra la pelota y arma tu robot"></canvas>
+      <p id="etapa"><b>Arrastra la pelota</b> <span>y arma tu robot.</span></p>
+      <p class="acciones">
+        <a class="jugar" id="empezar" href="#regla">Empezar a medir</a>
+        <button type="button" id="ver-temas">Ver los temas</button>
+      </p>
+      <a id="repaso" hidden></a>
+    </section>
+    <section id="presenta" tabindex="-1">
+      <p>Lecciones cortas en las que primero juegas, algo falla y descubres por qué. No necesitas saber nada antes.</p>
+      <p id="cuantos"></p>
+    </section>
     <div id="temas"></div>
+    <section id="proyecto">
+      <p>Es un proyecto abierto: puedes usarlo, copiarlo y mejorarlo. Funciona sin cuenta y tu progreso se queda en tu navegador.</p>
+      <p>Lo dirige <a href="https://github.com/sjnds">sjnds</a>. El código y los textos los escribió Claude, una IA, a partir de sus ideas. Todavía falta probarlo con alumnos.</p>
+      <p><a href="https://github.com/sjnds/de-medir-a-tu-robot">Ver el código</a> <a href="https://github.com/sjnds/de-medir-a-tu-robot/blob/main/prototipo/README.md">Construir el robot</a></p>
+    </section>
   </main>
 
   <main id="mapa" hidden>
@@ -60,6 +76,7 @@
   <script src="js/repaso.js"></script>
   <script src="js/hojas.js"></script>
   <script src="js/dibujo.js"></script>
+  <script src="js/portada.js"></script>
   <script src="js/motor.js"></script>
   <script src="js/temas/regla.js"></script>
   <script src="js/temas/angulos.js"></script>
